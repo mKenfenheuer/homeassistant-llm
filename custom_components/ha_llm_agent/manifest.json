@@ -2,7 +2,13 @@
   "domain": "ha_llm_agent",
   "name": "HA LLM Agent (local)",
   "after_dependencies": [
-    "assist_pipeline"
+    "assist_pipeline",
+    "hassio"
+  ],
+  "categories": [
+    "ai_voice.voice_assistants",
+    "ai_voice.ai_models",
+    "ai_voice.speech"
   ],
   "codeowners": [
     "@mKenfenheuer"
