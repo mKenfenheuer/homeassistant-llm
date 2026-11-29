@@ -1083,6 +1083,8 @@ IMPERATIVE = {"Turn", "Switch", "Set", "Open", "Close", "Lower", "Raise", "Dim",
 
 def voice(text: str) -> str:
     """Make user text look like speech-to-text output sometimes."""
+    global _ASKED
+    _ASKED = text.rstrip().endswith("?")
     # "Lights on on the patio" -> "Lights on the patio on"
     text = re.sub(r"\b([Ll]ights?|[Ll]amps?) on (on the \w+)", r"\1 \2 on", text)
     common = text[:1].islower()
@@ -1099,7 +1101,48 @@ def voice(text: str) -> str:
             pre = "Hey, "
         if common or first in LOWER_OK:
             text = text[0].lower() + text[1:]
-        text = pre + text
+        return pre + text
+    return vary(text, common)
+
+
+_ASKED = False
+
+
+def vary(text: str, common: bool = False) -> str:
+    """Spoken variation around the sentence, the same for every case: fillers,
+    politeness, "just", the wake word heard twice, a repeated word. v19 knew
+    too few ways of saying a command."""
+    global _ASKED
+    if not text or text[0] in "[(*.":
+        return text
+    first = text.split(" ", 1)[0]
+    low = text[0].lower() + text[1:] if (common or first in LOWER_OK) else text
+    # a question stays one when voice() took its "?" away
+    question = text.rstrip().endswith("?") or _ASKED
+    _ASKED = False
+    words = text.split(" ")
+    r = R.random()
+    if r < 0.04:
+        return R.choice(["Uh, ", "Um, ", "So, ", "Oh, ", "Right, ", "Okay so, ", "Hmm, "]) + low
+    if r < 0.06:
+        return R.choice(["Alexa, ", "Hey Alexa, ", "Alexa "]) + low
+    if r < 0.10 and not question:
+        end = text[-1] if text[-1] in ".!" else ""
+        return text.rstrip(".!") + R.choice([", please", " please", ", thanks", " for me",
+                                              ", thank you", " if you can"]) + end
+    if r < 0.12 and question:
+        return R.choice(["Hey, ", "Quick question, ", "Tell me, ", "Say, "]) + low
+    if r < 0.17 and len(words) > 2 and first in IMPERATIVE:
+        imp = text[0].lower() + text[1:]
+        pre = R.choice(["Please ", "Just ", "Can you ", "Could you ", "Would you ",
+                        "Can you please ", "Go ahead and "])
+        if pre.startswith(("Can", "Could", "Would")):
+            return pre + imp.rstrip(".!") + R.choice(["?", ""])
+        return pre + imp
+    if r < 0.20 and len(words) > 2:
+        i = R.randrange(1, min(4, len(words)))
+        filler = R.choice(["uh", "um", words[i - 1]])
+        return " ".join(words[:i] + [filler] + words[i:])
     return text
 
 
@@ -1655,16 +1698,21 @@ def i_media(h, loc):
     r = R.random()
     opts = [
         ("media_player.media_pause", ["Pause {r}", "Pause {n}", "Pause {r}, please",
-                                      "Pause playback on {n}"], None,
+                                      "Pause playback on {n}", "Pause the music on {n}",
+                                      "Hold the music on {n}", "Put {n} on pause"], None,
          "Paused."),
         ("media_player.media_play", ["Resume playback on {n}", "Continue playing on {n}",
-                                     "Unpause {n}", "Continue on {n}"], None,
+                                     "Unpause {n}", "Continue on {n}", "Resume {r}",
+                                     "Keep playing on {n}", "Start the music again on {n}"], None,
          "Playback is resuming."),
         ("media_player.media_next_track", ["Next track on {n}", "Skip to the next song on {n}",
-                                           "Next song on {n}"], None, "Next track."),
-        ("media_player.volume_up", ["Turn {r} up", "Turn up {r}", "{r} louder"], None,
+                                           "Next song on {n}", "Skip this song on {n}",
+                                           "Play the next song on {n}"], None, "Next track."),
+        ("media_player.volume_up", ["Turn {r} up", "Turn up {r}", "{r} louder",
+                                     "Make {r} louder", "Turn {r} up a bit"], None,
          "Volume up."),
-        ("media_player.volume_down", ["Turn {r} down", "Turn down {r}", "{r} quieter"], None,
+        ("media_player.volume_down", ["Turn {r} down", "Turn down {r}", "{r} quieter",
+                                       "Make {r} quieter", "Turn {r} down a little"], None,
          "Volume down."),
         ("media_player.turn_off", ["Turn off {r}", "Switch off {r}", "{r} off"], None,
          confirm(ref, "off", "turned off")),
@@ -2595,6 +2643,119 @@ def s_chat(h, loc):
                                 {"role": "assistant", "content": R.choice(answers)}]
     return msgs, {"cat": "chat", "gold": []}
 
+
+
+# The voice device woke up by mistake (wake word heard in a conversation, on
+# TV) or speech-to-text made up a sentence from noise: the text is not meant
+# for the assistant. Nothing is switched and nothing is said (empty answer,
+# the integration then stays silent). v19 answered "Okay." and once played
+# media for a subtitle credit line.
+NOISE_TALK = [
+    "and then she said she's not coming tomorrow", "Yeah, exactly, that's what I mean",
+    "That was really good last night", "I don't know if we'll make it in time",
+    "because the bus was late again", "We still need to go shopping, I think",
+    "No, the other one", "Did you see that?", "Seriously?", "That's nonsense",
+    "I'll call you back later", "Where did you put my keys?", "Come on, let's go",
+    "The movie was pretty boring", "Mum, when's dinner?", "Stop bugging your brother",
+    "And what did the doctor say?", "I really don't feel like cooking today",
+    "Let's talk about it tomorrow", "Right, and then we drove home",
+    "Hang on, I'll be right there", "The hallway light was on all night yesterday",
+    "Grandma's heating is broken", "We should really get a new TV",
+    "Dad says the blind is stuck again", "I liked yesterday's music better",
+    "The weather's supposed to be nice this weekend", "Has Tim called yet?",
+    "I think he's not coming until eight", "That's way too expensive",
+    "Honey, did you bring the mail in?", "Nah, it's fine like that", "Oh come on, really?",
+    "How was work today?", "I have to get up early tomorrow", "That's unbelievable",
+    "And then, and then he just left", "Yeah yeah, I'll do it in a minute",
+    "I told you that wouldn't work", "The dog still needs to go out",
+    "Something smells weird in the kitchen", "Did you empty the dishwasher yet?",
+    "The game is on tonight", "The kids are finally asleep", "Hey, how are you doing?",
+]
+NOISE_ASR = [
+    "Thanks for watching!", "Thank you for watching.", "Subtitles by the Amara.org community",
+    "Please subscribe to my channel.", "Don't forget to like and subscribe!",
+    "See you in the next video.", "Thanks for watching and see you next time",
+    "Transcription by ESO. Translation by —", "Subtitles by Steamteam", "© BBC 2021",
+    "[Music]", "*music*", "(music)", "[Applause]", "(laughs)", "...", ".", "Hmm", "Hm",
+    "Uh", "Um", "Mm-hmm", "Okay okay", "Huh?", "What?", "Yeah", "No no", "Oh, I see",
+    "And", "So", "Well", "Oh", "Hello? Hello?", "Shh", "Thank you all.", "Bye.",
+    "That's all for today.", "Amen.", "you",
+]
+
+
+def s_noise(h, loc):
+    """Text that is not addressed to the assistant -> no tool, empty answer.
+    Music of the voice device may be playing: it is not touched."""
+    users = NOISE_ASR if FORCE.get("noise") == "asr" else NOISE_TALK
+    sat = h.sat_player
+    if sat is not None and sat.state != "unavailable" and R.random() < 0.4:
+        title, artist = R.choice([("Yellow", "Coldplay"), ("Shape of You", "Ed Sheeran"),
+                                  ("Bohemian Rhapsody", "Queen")])
+        sat.state = "playing"
+        sat.attrs.update(media_title=title, media_artist=artist)
+    text = R.choice(users)
+    if not text.startswith(("[", "(", "*", ".")):
+        text = voice(text)
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": text},
+                                {"role": "assistant", "content": ""}]
+    return msgs, {"cat": "chat", "gold": [], "no_history": R.random() < 0.6}
+
+
+# Addressed to the assistant but not understandable: an incomplete command, a
+# lone word or a vague question. Nothing is switched or read; the answer asks
+# back. v19 turned a light ring blue for "Blue" and read one heating for
+# "What's the status?".
+UNCLEAR_ASK = ["I didn't catch that. What should I do?",
+               "Sorry, I didn't understand that. What would you like me to do?",
+               "What exactly should I do?", "Sorry? What should I do?",
+               "I didn't quite get that. Could you say it again?"]
+UNCLEAR_DEVICE = ["Which device do you mean?", "What exactly should I switch?",
+                  "Which device should I control?"]
+
+
+def s_unclear(h, loc):
+    """Unclear request without history -> no tool, a question back."""
+    k = FORCE.get("unclear") or R.choice(["fragment", "word", "vague"])
+    if k == "fragment":
+        user = R.choice(["Turn on the", "Switch off the uh", "Can you", "Can you please the",
+                         "Do that", "Do that please", "Set it to", "Turn the um",
+                         "Turn that thing on", "Switch the thingy off", "Could you just",
+                         "Can you do that for me?", "Please switch", "Set the",
+                         "Do the thing", "Turn it on", "Turn it off", "Turn that up a bit",
+                         "Can you switch those off?", "Put the uh"])
+        ans = R.choice(UNCLEAR_DEVICE if R.random() < 0.5 else UNCLEAR_ASK)
+    elif k == "word":
+        r = R.random()
+        if r < 0.3:
+            c = R.choice(list(COLORS))
+            user = R.choice([cap(c), f"{cap(c)} please", f"In {c}"])
+            ans = R.choice([f"What should I set to {c}?", f"What should turn {c}?",
+                            f"Which light should I make {c}?"])
+        elif r < 0.55:
+            n = R.choice([10, 20, 30, 40, 50, 60, 70, 80])
+            unit = R.choice(["percent", "degrees"]) if n <= 30 else "percent"
+            user = R.choice([f"{n} {unit}", f"To {n} {unit}", f"{n}"])
+            ans = R.choice([f"What should I set to {n} {unit}?", "Which device do you mean?"]) \
+                if user != f"{n}" else R.choice(UNCLEAR_ASK)
+        elif r < 0.8:
+            room = R.choice(h.rooms)
+            prep = ROOM_BY_NAME[room][1] if room in ROOM_BY_NAME else f"in the {room}"
+            user = R.choice([room, cap(prep), f"{room} please"])
+            ans = R.choice([f"What should I do {prep}?", f"What would you like me to do {prep}?"])
+        else:
+            user = R.choice(["Up", "Down", "More", "Less", "The other way", "Again",
+                             "Faster", "Brighter", "Warmer"])
+            ans = R.choice(UNCLEAR_DEVICE + UNCLEAR_ASK[:2])
+    else:
+        user = R.choice(["What's the status?", "Status", "Status update", "How's it looking?",
+                         "And now?", "What about it?", "Is it on?", "How much is it?",
+                         "What's the value?", "Is it open?", "Is it still running?"])
+        ans = R.choice(["What would you like the status of?", "Which device do you mean?",
+                        "What exactly are you asking about? Tell me the device or the room.",
+                        "What exactly would you like to know?"])
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": voice(user)},
+                                {"role": "assistant", "content": ans}]
+    return msgs, {"cat": "unknown", "gold": [], "no_history": True}
 
 def _unreachable(name):
     return R.choice([f"Sorry, that didn't work. {name} {isnt(name)} responding right now.",
@@ -3561,6 +3722,11 @@ def build_cases():
               ("unknown:device", s_unknown, {"unknown": "device"}),
               ("unknown:room", s_unknown, {"unknown": "room"}),
               ("chat", s_chat, {}),
+              ("noise:talk", s_noise, {"noise": "talk"}),
+              ("noise:asr", s_noise, {"noise": "asr"}),
+              ("unclear:fragment", s_unclear, {"unclear": "fragment"}),
+              ("unclear:word", s_unclear, {"unclear": "word"}),
+              ("unclear:vague", s_unclear, {"unclear": "vague"}),
               ("appliance_question", s_appliance_question, {}),
               ("followup", s_followup, {}), ("error:single", s_error_single, {}),
               ("error:partial", _error_partial, {}), ("error:question", _error_question, {}),

@@ -244,6 +244,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende la luz de la cocineta",
@@ -288,6 +289,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Baja la celosía de la alcoba principal",
@@ -321,6 +323,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Pon la termo válvula de la sala de estar a 22 grados",
@@ -357,6 +360,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende la lámpara del sillón orejero",
@@ -407,6 +411,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende la luz del mueble tocador",
@@ -440,6 +445,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende la luz del pasamanos",
@@ -473,6 +479,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende la luz de la librería",
@@ -506,6 +513,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende el árbol de ramas",
@@ -539,6 +547,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende los farolillos del patio",
@@ -572,6 +581,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Apaga todas las luces",
@@ -616,6 +626,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Baja todas las celosías",
@@ -660,6 +671,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Pon las celosías de la planta baja al 50 por ciento",
@@ -696,6 +708,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Despliega la vela de sombra",
@@ -729,6 +742,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende el split",
@@ -762,6 +776,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Activa la carga rápida del acumulador",
@@ -795,6 +810,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Apaga la bomba elevadora",
@@ -828,6 +844,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Apaga la secadora de ropa",
@@ -861,6 +878,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Activa el modo de veraneo",
@@ -894,6 +912,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Riega las plantas de la galería",
@@ -927,6 +946,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Pon en marcha el podacésped",
@@ -960,6 +980,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Activa no molestar en el Echo",
@@ -993,6 +1014,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende el farol estrella",
@@ -1044,6 +1066,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Pon el robot aspirador a limpiar",
@@ -1095,6 +1118,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Está abierta la puertaventana del antecomedor?",
@@ -1127,6 +1151,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Está cerrada la puerta del piso?",
@@ -1159,6 +1184,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Hay alguien en el lavabo?",
@@ -1191,6 +1217,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Qué temperatura hace fuera?",
@@ -1245,6 +1272,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Cuánta batería le queda al podacésped?",
@@ -1280,6 +1308,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Qué humedad hay en el rack?",
@@ -1315,6 +1344,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Necesita agua la hierbabuena?",
@@ -1347,6 +1377,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Cuánta autonomía le queda al Ioniq?",
@@ -1382,6 +1413,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Cuánta carga tiene el Ioniq?",
@@ -1417,6 +1449,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿A cuánto está la termo válvula de la cocineta?",
@@ -1449,6 +1482,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Qué tiempo hace?",
@@ -1481,6 +1515,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Hay cartas en el casillero?",
@@ -1513,6 +1548,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Enciende el lavavajillas",
@@ -1536,6 +1572,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Pon un temporizador de 10 minutos",
@@ -1567,6 +1604,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Diles a todos que la comida está lista",
@@ -1595,6 +1633,7 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "¿Qué hora es?",
@@ -1623,10 +1662,244 @@
    ],
    "location": "Estudio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Gracias",
      "no_tool": true
+    }
+   ]
+  },
+  {
+   "name": "background talk",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Creo que la abuela no vuelve hasta la semana que viene",
+     "no_tool": true,
+     "silent": true
+    }
+   ]
+  },
+  {
+   "name": "asr hallucination",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Subtítulos por la comunidad de Amara.org, gracias por ver",
+     "no_tool": true,
+     "silent": true
+    }
+   ]
+  },
+  {
+   "name": "lone colour",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Verde",
+     "no_tool": true
+    }
+   ]
+  },
+  {
+   "name": "vague status",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "¿Cuál es el estado?",
+     "no_tool": true
+    }
+   ]
+  },
+  {
+   "name": "echo stop",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Para",
+     "any_of": [
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_stop",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_pause",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "music off",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Apaga la música",
+     "any_of": [
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_stop",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_pause",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "radio station",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Estudio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Pon Radio Ourense",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.search_and_play",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ],
+        "data": {
+         "query": "Radio Ourense"
+        }
+       }
+      ]
+     ]
     }
    ]
   }

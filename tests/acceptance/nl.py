@@ -126,7 +126,7 @@ NAME = {
     'valve.hama_outdoor_plug_02_relay': 'Druppelslang Loggia',
     'weather.millbrook': 'Millbrook',
 }
-WORDS = {"offline": ["bereikbaar", "reageert"]}  # "niet bereikbaar", "reageert niet"
+WORDS = {'station': 'Radio Decibel', "offline": ["bereikbaar", "reageert"]}  # "niet bereikbaar", "reageert niet"
 SAY = {
     'galley light': 'Doe het licht in de kookhoek aan',
     'master suite shutter': 'Doe het rolluik in de ouderslaapkamer dicht',
@@ -168,4 +168,11 @@ SAY = {
     'broadcast': 'Zeg tegen iedereen dat het eten klaar is',
     'time': 'Hoe laat is het?',
     'thanks': 'Dankjewel',
+    'background talk': 'Ik denk dat oma pas volgende week terugkomt',
+    'asr hallucination': 'Heel erg bedankt voor het kijken, tot de volgende keer',
+    'lone colour': 'Groen',
+    'vague status': 'Wat is de status?',
+    'echo stop': 'Stop',
+    'music off': 'Zet de muziek uit',
+    'radio station': 'Zet Radio Decibel aan',
 }

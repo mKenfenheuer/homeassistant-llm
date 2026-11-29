@@ -126,7 +126,7 @@ NAME = {
     'valve.hama_outdoor_plug_02_relay': 'Goutte-à-goutte Loggia',
     'weather.millbrook': 'Millbrook',
 }
-WORDS = {"offline": ["joignable", "répond"]}  # "n'est pas joignable", "ne répond pas"
+WORDS = {'station': 'Radio Mont Blanc', "offline": ["joignable", "répond"]}  # "n'est pas joignable", "ne répond pas"
 SAY = {
     'galley light': 'Allume la lumière de la kitchenette',
     'master suite shutter': 'Ferme le volet de la chambre parentale',
@@ -168,4 +168,11 @@ SAY = {
     'broadcast': 'Dis à tout le monde que le dîner est prêt',
     'time': 'Quelle heure est-il ?',
     'thanks': 'Merci',
+    'background talk': 'Je crois que mamie ne revient que la semaine prochaine',
+    'asr hallucination': "Merci beaucoup d'avoir regardé, à bientôt",
+    'lone colour': 'Vert',
+    'vague status': "C'est quoi le statut ?",
+    'echo stop': 'Stop',
+    'music off': 'Arrête la musique',
+    'radio station': 'Mets Radio Mont Blanc',
 }

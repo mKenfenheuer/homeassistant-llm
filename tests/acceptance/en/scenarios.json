@@ -244,6 +244,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the galley light",
@@ -288,6 +289,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Close the master suite shutter",
@@ -321,6 +323,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Set the sitting room radiator to 22 degrees",
@@ -357,6 +360,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the settee lamp",
@@ -407,6 +411,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the vanity cabinet light",
@@ -440,6 +445,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Switch on the banister light",
@@ -473,6 +479,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the bookcase glow",
@@ -506,6 +513,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Switch the twig tree on",
@@ -539,6 +547,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the yard lanterns",
@@ -572,6 +581,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn off all the lights",
@@ -616,6 +626,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Lower all the shutters",
@@ -660,6 +671,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Set the downstairs shutters to 50 percent",
@@ -696,6 +708,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Open the sunshade",
@@ -729,6 +742,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the split unit",
@@ -762,6 +776,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the cylinder boost",
@@ -795,6 +810,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn off the booster pump",
@@ -828,6 +844,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn off the clothes dryer",
@@ -861,6 +878,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on holiday mode",
@@ -894,6 +912,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Water the veranda plants",
@@ -927,6 +946,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Start the mowbot",
@@ -960,6 +980,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on do not disturb on the Echo",
@@ -993,6 +1014,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the star lantern",
@@ -1043,6 +1065,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Start the robot vacuum",
@@ -1093,6 +1116,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Is the breakfast room French door open?",
@@ -1125,6 +1149,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Is the flat door closed?",
@@ -1157,6 +1182,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Is anyone in the washroom?",
@@ -1189,6 +1215,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "What's the temperature outside?",
@@ -1243,6 +1270,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "How much battery does the mowbot have left?",
@@ -1278,6 +1306,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "What's the humidity at the rack?",
@@ -1313,6 +1342,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Does the mint need water?",
@@ -1345,6 +1375,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "What's the range of the Ioniq?",
@@ -1380,6 +1411,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "How full is the Ioniq?",
@@ -1415,6 +1447,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "What is the galley radiator set to?",
@@ -1447,6 +1480,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "What's the weather like?",
@@ -1479,6 +1513,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Is there post in the letterbox?",
@@ -1511,6 +1546,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Turn on the dishwasher",
@@ -1534,6 +1570,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Set a timer for 10 minutes",
@@ -1565,6 +1602,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Tell everyone that dinner is ready",
@@ -1593,6 +1631,7 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "What time is it?",
@@ -1621,10 +1660,244 @@
    ],
    "location": "Studio",
    "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
    "turns": [
     {
      "text": "Thank you",
      "no_tool": true
+    }
+   ]
+  },
+  {
+   "name": "background talk",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "I think grandma's not coming back until next week",
+     "no_tool": true,
+     "silent": true
+    }
+   ]
+  },
+  {
+   "name": "asr hallucination",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Thank you so much for watching, see you next time",
+     "no_tool": true,
+     "silent": true
+    }
+   ]
+  },
+  {
+   "name": "lone colour",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Green",
+     "no_tool": true
+    }
+   ]
+  },
+  {
+   "name": "vague status",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "What's the status?",
+     "no_tool": true
+    }
+   ]
+  },
+  {
+   "name": "echo stop",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Stop",
+     "any_of": [
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_stop",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_pause",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "music off",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Turn the music off",
+     "any_of": [
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_stop",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "media_player.media_pause",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ]
+        }
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "radio station",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Play Radio Exe",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.search_and_play",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ],
+        "data": {
+         "query": "Radio Exe"
+        }
+       }
+      ]
+     ]
     }
    ]
   }

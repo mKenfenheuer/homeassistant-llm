@@ -1034,6 +1034,8 @@ IMPERATIVES = ("Doe", "Zet", "Schakel", "Open", "Sluit", "Start", "Pauzeer", "Ac
 
 def voice(text: str) -> str:
     """Make user text look like speech-to-text output sometimes."""
+    global _ASKED
+    _ASKED = text.rstrip().endswith("?")
     r = R.random()
     if r < 0.25:
         text = text.rstrip("?.!")
@@ -1047,6 +1049,43 @@ def voice(text: str) -> str:
             pre = "Hoi, " if pre == "+" else pre
             # speech-to-text output in lower case lowers the opener too
             text = (pre.lower() if text == text.lower() else pre) + text[0].lower() + text[1:]
+        return text
+    return vary(text)
+
+
+_ASKED = False
+
+
+def vary(text: str) -> str:
+    """Spoken variation around the sentence, the same for every case: fillers,
+    politeness, "even"/"eens", the wake word heard twice, a repeated word.
+    v19 knew too few ways of saying a command."""
+    global _ASKED
+    if not text or text[0] in "[(*.":
+        return text
+    low = text[0].lower() + text[1:] if not text[1:2].isupper() else text
+    # a question stays one when voice() took its "?" away
+    question = text.rstrip().endswith("?") or _ASKED
+    _ASKED = False
+    words = text.split(" ")
+    r = R.random()
+    if r < 0.04:
+        return R.choice(["Eh, ", "Ehm, ", "Nou, ", "Dus, ", "O ja, ", "Ja, ", "Hm, "]) + low
+    if r < 0.06:
+        return R.choice(["Alexa, ", "Hé Alexa, ", "Alexa "]) + low
+    if r < 0.10 and not question:
+        end = text[-1] if text[-1] in ".!" else ""
+        return text.rstrip(".!") + R.choice([", alsjeblieft", " alsjeblieft", ", dank je",
+                                              " graag", ", als het kan"]) + end
+    if r < 0.12 and question:
+        return R.choice(["Zeg, ", "Zeg eens, ", "Hé, zeg, "]) + low
+    if r < 0.17 and len(words) > 2 and words[0] in IMPERATIVES and \
+            words[1] not in ("even", "eens", "maar"):
+        return " ".join([words[0], R.choice(["even", "eens", "maar even", "eventjes"])] + words[1:])
+    if r < 0.20 and len(words) > 2:
+        i = R.randrange(1, min(4, len(words)))
+        filler = R.choice(["eh", "ehm", words[i - 1]])
+        return " ".join(words[:i] + [filler] + words[i:])
     return text
 
 
@@ -1604,15 +1643,22 @@ def i_media(h, loc):
     r = R.random()
     opts = [
         ("media_player.media_pause", ["Pauzeer {r}", "Pauze op {n}", "{r} pauzeren",
-                                      "Afspelen op {n} pauzeren"], None,
+                                      "Afspelen op {n} pauzeren", "Zet {r} even op pauze",
+                                      "Pauzeer de muziek op {n}", "Zet de muziek op {n} stil",
+                                      "Onderbreek het afspelen op {n}"], None,
          "Gepauzeerd."),
         ("media_player.media_play", ["Speel verder op {n}", "Hervat het afspelen op {n}",
-                                     "Play op {n}", "Ga verder op {n}"], None, "Het afspelen gaat verder."),
+                                     "Play op {n}", "Ga verder op {n}",
+                                     "Laat de muziek op {n} verder spelen", "Verder spelen op {n}",
+                                     "Hervat {r}"], None, "Het afspelen gaat verder."),
         ("media_player.media_next_track", ["Volgend nummer op {n}",
                                            "Ga op {n} naar het volgende nummer",
-                                           "Volgende liedje op {n}"], None, "Volgend nummer."),
-        ("media_player.volume_up", ["Zet {r} harder", "{r} harder"], None, "Harder gezet."),
-        ("media_player.volume_down", ["Zet {r} zachter", "{r} zachter"], None, "Zachter gezet."),
+                                           "Volgende liedje op {n}", "Sla het nummer op {n} over",
+                                           "Skip op {n}", "Speel op {n} het volgende nummer"], None, "Volgend nummer."),
+        ("media_player.volume_up", ["Zet {r} harder", "{r} harder", "Draai {r} harder",
+                                     "Draai {r} open", "Zet {r} wat harder"], None, "Harder gezet."),
+        ("media_player.volume_down", ["Zet {r} zachter", "{r} zachter", "Draai {r} zachter",
+                                       "Draai {r} wat zachter", "Zet {r} wat zachter"], None, "Zachter gezet."),
         ("media_player.turn_off", ["Zet {r} uit", "Doe {r} uit", "{r} uit"], None,
          confirm(ref, "uit", "uitgezet")),
         ("media_player.turn_on", ["Zet {r} aan", "Doe {r} aan"], None,
@@ -2513,6 +2559,119 @@ def s_chat(h, loc):
     msgs = base_msgs(h, loc) + [{"role": "user", "content": voice(R.choice(users))},
                                 {"role": "assistant", "content": R.choice(answers)}]
     return msgs, {"cat": "chat", "gold": []}
+
+
+# The voice device woke up by mistake (wake word heard in a conversation, on
+# TV) or speech-to-text made up a sentence from noise: the text is not meant
+# for the assistant. Nothing is switched and nothing is said (empty answer,
+# the integration then stays silent). v19 answered "Oké." to such text.
+NOISE_TALK = [
+    "en toen zei ze dat ze morgen niet komt", "Ja, precies, dat bedoel ik nou",
+    "Dat was echt lekker gisteren", "Ik weet niet of we dat gaan redden",
+    "omdat de bus weer vertraging had", "We moeten nog boodschappen doen, denk ik",
+    "Nee, die andere", "Heb je dat gezien?", "Echt waar?", "Dat is toch onzin",
+    "Ik bel je straks terug", "Waar heb je mijn sleutels gelaten?",
+    "Kom, we gaan", "De film was best saai", "Mam, hoe laat gaan we eten?",
+    "Hou op met je broertje te pesten", "En wat zei de dokter?",
+    "Ik heb vandaag geen zin om te koken", "Laten we het morgen bespreken",
+    "Precies, en toen zijn we naar huis gereden", "Wacht even, ik kom zo bij je",
+    "Gisteren heeft het licht in de gang de hele nacht aangestaan",
+    "De verwarming bij oma is kapot", "We moeten eens een nieuwe tv kopen",
+    "Het rolluik zit alweer vast, zegt papa", "Ik vond de muziek van gisteren beter",
+    "Het weer schijnt dit weekend mooi te worden", "Heeft Daan al gebeld?",
+    "Ik denk dat hij pas om acht uur komt", "Dat is toch veel te duur",
+    "Schat, heb je de post al binnengehaald?", "Nee, het is goed zo", "Ach kom, echt?",
+    "Hoe was het op je werk?", "Ik moet morgen vroeg op", "Dat is toch niet te geloven",
+    "En toen, en toen liep hij gewoon weg", "Jaja, doe ik zo", "Ik zei toch dat dat niet gaat",
+    "De hond moet nog uitgelaten worden", "Het ruikt een beetje raar in de keuken",
+    "Heb je de vaatwasser al uitgeruimd?", "Vanavond is er voetbal",
+    "De kinderen slapen eindelijk", "Hoe gaat het eigenlijk met je?", "Gezellig hè",
+]
+NOISE_ASR = [
+    "Ondertiteling door de Amara.org gemeenschap", "Ondertiteld door de Amara.org gemeenschap",
+    "Bedankt voor het kijken!", "Bedankt voor het kijken en tot de volgende keer",
+    "Tot de volgende keer.", "Abonneer je op het kanaal!", "Ondertiteling: NPO",
+    "TV GELDERLAND 2021", "Copyright NOS 2020", "[Muziek]", "*Muziek*", "(Muziek)",
+    "[Applaus]", "(Gelach)", "...", ".", "Hm", "Hmm", "Eh", "Ehm", "Mhm", "Oké oké",
+    "Huh?", "Wat?", "Ja", "Nee nee", "O zo", "En", "Dus", "Tja", "Nou ja", "O",
+    "Hallo? Hallo?", "Sst", "Dank u wel.", "Dat was het voor vandaag.", "Amen.",
+    "Doei, tot zo",
+]
+
+
+def s_noise(h, loc):
+    """Text that is not addressed to the assistant -> no tool, empty answer.
+    Music of the voice device may be playing: it is not touched."""
+    users = NOISE_ASR if FORCE.get("noise") == "asr" else NOISE_TALK
+    sat = h.sat_player
+    if sat is not None and sat.state != "unavailable" and R.random() < 0.4:
+        title, artist = R.choice([("Yellow", "Coldplay"), ("Zij gelooft in mij", "André Hazes"),
+                                  ("Bohemian Rhapsody", "Queen")])
+        sat.state = "playing"
+        sat.attrs.update(media_title=title, media_artist=artist)
+    text = R.choice(users)
+    if not text.startswith(("[", "(", "*", ".")):
+        text = voice(text)
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": text},
+                                {"role": "assistant", "content": ""}]
+    return msgs, {"cat": "chat", "gold": [], "no_history": R.random() < 0.6}
+
+
+# Addressed to the assistant but not understandable: an incomplete command, a
+# lone word or a vague question. Nothing is switched or read; the answer asks
+# back. v19 turned a light ring blue for "Blau" and read one heating for
+# "Wie ist der Status?" (German model).
+UNCLEAR_ASK = ["Dat heb ik niet verstaan. Wat moet ik doen?",
+               "Sorry, dat heb ik niet verstaan. Wat wil je dat ik doe?",
+               "Wat moet ik precies doen?", "Pardon? Wat moet ik doen?",
+               "Dat verstond ik niet helemaal. Kun je het nog eens zeggen?"]
+UNCLEAR_DEVICE = ["Welk apparaat bedoel je?", "Wat moet ik precies schakelen?",
+                  "Welk apparaat moet ik bedienen?"]
+
+
+def s_unclear(h, loc):
+    """Unclear request without history -> no tool, a question back."""
+    k = FORCE.get("unclear") or R.choice(["fragment", "word", "vague"])
+    if k == "fragment":
+        user = R.choice(["Doe eens", "Zet even de", "Kun je even", "Kun je alsjeblieft de",
+                         "Doe dat", "Doe dat even", "Zet het op", "Zet de eh",
+                         "Zet dat ding daar aan", "Doe dat ding uit", "Doe de eh",
+                         "Kun je dat even doen?", "Schakel even", "Zet eens",
+                         "Doe dat daar even", "Zet het aan", "Zet het uit", "Draai dat even",
+                         "Kun je die daar uitzetten?", "Zet dat ding eens aan"])
+        ans = R.choice(UNCLEAR_DEVICE if R.random() < 0.5 else UNCLEAR_ASK)
+    elif k == "word":
+        r = R.random()
+        if r < 0.3:
+            c = R.choice(list(COLORS))
+            user = R.choice([cap(c), f"{cap(c)} graag", f"In het {c}"])
+            ans = R.choice([f"Wat moet ik op {c} zetten?", f"Wat moet er {c} branden?",
+                            f"Welke lamp moet ik {c} maken?"])
+        elif r < 0.55:
+            n = R.choice([10, 20, 30, 40, 50, 60, 70, 80])
+            unit = R.choice(["procent", "graden"]) if n <= 30 else "procent"
+            user = R.choice([f"{n} {unit}", f"Op {n} {unit}", f"{n}"])
+            ans = R.choice([f"Wat moet ik op {n} {unit} zetten?", "Welk apparaat bedoel je?"]) \
+                if user != f"{n}" else R.choice(UNCLEAR_ASK)
+        elif r < 0.8:
+            room = R.choice(h.rooms)
+            prep = ROOM_BY_NAME[room][1] if room in ROOM_BY_NAME else f"in {room}"
+            user = R.choice([room, cap(prep), f"{room} graag"])
+            ans = R.choice([f"Wat moet ik {prep} doen?", f"Wat wil je dat ik {prep} doe?"])
+        else:
+            user = R.choice(["Omhoog", "Omlaag", "Meer", "Minder", "Andersom", "Nog een keer",
+                             "Sneller", "Lichter", "Warmer"])
+            ans = R.choice(UNCLEAR_DEVICE + UNCLEAR_ASK[:2])
+    else:
+        user = R.choice(["Wat is de status?", "Status", "Hoe staat het ervoor?", "Hoe ziet het eruit?",
+                         "En nu?", "Hoe zit het daarmee?", "Staat het aan?", "Hoeveel is het?",
+                         "Hoe hoog is de waarde?", "Is het open?", "Loopt het nog?"])
+        ans = R.choice(["Van welk apparaat wil je de status weten?", "Welk apparaat bedoel je?",
+                        "Waar vraag je precies naar? Noem alsjeblieft het apparaat of de ruimte.",
+                        "Wat wil je precies weten?"])
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": voice(user)},
+                                {"role": "assistant", "content": ans}]
+    return msgs, {"cat": "unknown", "gold": [], "no_history": True}
 
 
 PLURAL_WORDS = {"lampen", "lichten", "rolluiken", "rolgordijnen", "jaloezieën", "spots",
@@ -3459,6 +3618,11 @@ def build_cases():
               ("unknown:device", s_unknown, {"unknown": "device"}),
               ("unknown:room", s_unknown, {"unknown": "room"}),
               ("chat", s_chat, {}),
+              ("noise:talk", s_noise, {"noise": "talk"}),
+              ("noise:asr", s_noise, {"noise": "asr"}),
+              ("unclear:fragment", s_unclear, {"unclear": "fragment"}),
+              ("unclear:word", s_unclear, {"unclear": "word"}),
+              ("unclear:vague", s_unclear, {"unclear": "vague"}),
               ("appliance_question", s_appliance_question, {}),
               ("followup", s_followup, {}), ("error:single", s_error_single, {}),
               ("error:partial", _error_partial, {}), ("error:question", _error_question, {}),

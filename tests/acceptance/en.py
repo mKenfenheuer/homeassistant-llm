@@ -126,7 +126,7 @@ NAME = {
     'valve.hama_outdoor_plug_02_relay': 'Veranda Drip Line',
     'weather.millbrook': 'Millbrook',
 }
-WORDS = {"offline": ["reach"]}
+WORDS = {'station': 'Radio Exe', "offline": ["reach"]}
 SAY = {
     'galley light': 'Turn on the galley light',
     'master suite shutter': 'Close the master suite shutter',
@@ -168,4 +168,11 @@ SAY = {
     'broadcast': 'Tell everyone that dinner is ready',
     'time': 'What time is it?',
     'thanks': 'Thank you',
+    'background talk': "I think grandma's not coming back until next week",
+    'asr hallucination': 'Thank you so much for watching, see you next time',
+    'lone colour': 'Green',
+    'vague status': "What's the status?",
+    'echo stop': 'Stop',
+    'music off': 'Turn the music off',
+    'radio station': 'Play Radio Exe',
 }

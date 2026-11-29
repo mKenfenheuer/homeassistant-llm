@@ -19,7 +19,9 @@ attributes (weather: later_today/forecast in model format), "verbosity",
 
 A turn is a sentence or {"text": ..., "calls": [[tool, spec], ...] (or
 "any_of": [calls, calls, ...] when several answers are right),
-"no_tool": true, "contains": [...]}: with expectations the turn is scored.
+"no_tool": true, "silent": true, "contains": [...]}: with expectations the turn
+is scored. "silent": no tool call and an empty answer (text not meant for the
+assistant).
 "contains" lists words the answer must have; a word given as a list passes
 with any one of them.
 control spec: {"service", "entity_id" (or "area"), "data" (subset, case-
@@ -317,8 +319,11 @@ def run(url, layout, sc, groups=(), results=None, attrs=None):
         for c in calls_seen:
             print(f"    tool: {c[:260]}")
         print(f"  BOT : {answer}")
-        if exp and ("calls" in exp or "any_of" in exp or "no_tool" in exp or "contains" in exp):
+        if exp and ("calls" in exp or "any_of" in exp or "no_tool" in exp or "contains" in exp
+                    or "silent" in exp):
             ok, why = score(house, exp, raw_calls)
+            if ok and exp.get("silent") and (answer or "").strip():
+                ok, why = False, "answer not empty"
             if ok and exp.get("contains"):
                 low = (answer or "").lower()
                 miss = [c for c in exp["contains"]

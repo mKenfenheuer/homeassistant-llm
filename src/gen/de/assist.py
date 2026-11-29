@@ -93,7 +93,9 @@ PLAYLISTS = ["Chillout", "Kochen", "Party", "Workout", "Entspannung", "Sommerhit
              "Weihnachtslieder", "Fokus", "Discover Weekly", "Roadtrip", "Achtziger"]
 STATIONS = ["1LIVE", "WDR 2", "Bayern 3", "SWR3", "NDR 2", "Deutschlandfunk",
             "Antenne Bayern", "radioeins", "hr3", "bigFM", "Klassik Radio",
-            "Radio Bob", "Energy", "MDR Jump", "FFN", "Fritz"]
+            "Radio Bob", "Energy", "MDR Jump", "FFN", "Fritz", "Radio Hamburg",
+            "Radio Paloma", "Radio Regenbogen", "Radio 7", "Radio Brocken", "Rock Antenne",
+            "Radio Gong", "Radio Köln", "Radio Arabella", "egoFM"]
 GENRES = ["Jazz", "Klassik", "Rockmusik", "Entspannungsmusik", "Kindermusik",
           "Weihnachtsmusik", "Lo-Fi", "Schlager", "Hip-Hop", "Musik zum Einschlafen",
           "Musik zum Kochen", "Achtziger-Hits", "Popmusik", "Meditationsmusik"]
@@ -426,8 +428,16 @@ def music_request():
         return u, {"query": p, "media_type": "playlist"}, f"die Playlist {p}"
     if k == "radio":
         s = R.choice(STATIONS)
-        u = R.choice([f"Spiel den Sender {s}", f"Spiel Radio {s}", f"Mach Radio {s} an",
-                      f"Schalte den Radiosender {s} ein", f"Ich will den Sender {s} hören"])
+        # "Radio Bob" is the whole name: v19 searched "Bob" after training on
+        # "Spiel Radio Radio Bob"
+        if "radio" in s.lower():
+            u = R.choice([f"Spiel {s}", f"Mach {s} an", f"Ich will {s} hören",
+                          f"Spiel den Sender {s}", f"Schalte {s} ein", f"Starte {s}"])
+        else:
+            u = R.choice([f"Spiel den Sender {s}", f"Spiel Radio {s}", f"Mach Radio {s} an",
+                          f"Schalte den Radiosender {s} ein", f"Ich will den Sender {s} hören",
+                          f"Spiel {s}", f"Mach {s} an", f"Ich möchte {s} hören",
+                          f"Spiel den Radiosender {s}"])
         return u, {"query": s, "media_type": "radio"}, s
     if k == "genre":
         g = R.choice(GENRES)
@@ -651,19 +661,87 @@ def s_music_sat(h, loc):
     return sample(msgs, "command", [["control", {"actions": acts}]])
 
 
+# bare commands to the speaker of the voice device (it is named in the prompt):
+# v19 answered "Stopp" with "Okay." and left the music running
+SAT_CONTROL = [
+    ("media_player.media_stop", None,
+     ["Stopp", "Stop", "Halt", "Aus", "Ruhe", "Sei still", "Hör auf", "Schluss", "Musik aus",
+      "Mach die Musik aus", "Stopp die Musik", "Beenden", "Hör auf zu spielen",
+      "Schalt die Musik ab", "Genug Musik", "Musik stopp", "Stell die Musik ab", "Ende"],
+     ["Gestoppt.", "Die Musik ist aus."]),
+    ("media_player.media_pause", None,
+     ["Pause", "Pausieren", "Mach Pause", "Kurz Pause", "Halt mal kurz an", "Pausier mal",
+      "Unterbrich die Musik", "Mach mal kurz Pause", "Musik pausieren", "Pause bitte",
+      "Halt die Musik an"],
+     ["Pausiert."]),
+    ("media_player.media_play", None,
+     ["Spiel weiter", "Weiterspielen", "Mach weiter", "Fortsetzen", "Play", "Musik wieder an",
+      "Setz die Musik fort", "Weiter abspielen", "Und weiter geht's", "Mach die Musik wieder an"],
+     ["Die Wiedergabe läuft weiter.", "Es geht weiter."]),
+    ("media_player.media_next_track", None,
+     ["Nächstes Lied", "Nächster", "Skip", "Überspringen", "Das nächste bitte", "Anderes Lied",
+      "Nicht dieses Lied", "Das Lied gefällt mir nicht", "Weiter", "Nächster Song",
+      "Spring weiter", "Das nächste", "Nächster Titel", "Überspring das"],
+     ["Nächster Titel."]),
+    ("media_player.media_previous_track", None,
+     ["Zurück", "Vorheriges Lied", "Noch mal das letzte", "Das Lied davor", "Ein Lied zurück",
+      "Das vorherige bitte", "Letztes Lied"],
+     ["Vorheriger Titel."]),
+    ("media_player.volume_up", None,
+     ["Lauter", "Mach lauter", "Lauter bitte", "Etwas lauter", "Dreh auf", "Ich höre nichts",
+      "Dreh lauter", "Ein bisschen lauter", "Noch lauter", "Mach mal lauter", "Lautstärke hoch"],
+     ["Lauter gestellt."]),
+    ("media_player.volume_down", None,
+     ["Leiser", "Mach leiser", "Etwas leiser", "Dreh leiser", "Zu laut", "Das ist zu laut",
+      "Nicht so laut", "Dreh runter", "Ein bisschen leiser", "Noch leiser", "Lautstärke runter"],
+     ["Leiser gestellt."]),
+    ("media_player.volume_mute", {"is_volume_muted": True},
+     ["Ton aus", "Stumm", "Stummschalten", "Mach den Ton aus"], ["Der Ton ist aus."]),
+]
+
+
+def s_music_sat_control(h, loc):
+    """Bare media command, the voice device has its own speaker playing (or
+    paused for 'Spiel weiter'): act on that speaker, no state read."""
+    rooms = [r for r in h.rooms if r not in C.OUTDOOR]
+    if not rooms:
+        return None
+    loc = R.choice(rooms)
+    own = [e for e in h.of("media_player", loc) if e.voice and e.state != "unavailable"]
+    sat = R.choice(own) if own else h.add_voice_media(loc)
+    if sat is None:
+        return None
+    h.set_sat_player(sat, loc)
+    if R.random() < 0.5:
+        add_speaker(h, loc if R.random() < 0.5 else None)
+    svc, data, users, confs = R.choice(SAT_CONTROL)
+    title, artist = R.choice(TRACKS)
+    sat.state = "paused" if svc == "media_player.media_play" else "playing"
+    sat.attrs.update(media_title=title, media_artist=artist)
+    acts = [action(svc, [sat], data)]
+    msgs = base_msgs(h, loc) + [user(R.choice(users))]
+    msgs += call_turn("control", {"actions": acts}, C.ok_result(acts), R.choice(confs))
+    return sample(msgs, "command", [["control", {"actions": acts}]])
+
+
 UNCLEAR_MEDIA = [
     ("media_player.media_next_track", None, ["Nächstes Lied", "Nächster Titel", "Spring zum nächsten Lied",
-                                             "Überspring das Lied", "Weiter"], "Nächster Titel auf {n}."),
+                                             "Überspring das Lied", "Weiter", "Skip",
+                                             "Anderes Lied bitte", "Das nächste Lied bitte"], "Nächster Titel auf {n}."),
     ("media_player.media_previous_track", None, ["Vorheriges Lied", "Ein Lied zurück", "Letzter Titel",
                                                  "Zurück"],
      "Vorheriger Titel auf {n}."),
-    ("media_player.media_pause", None, ["Pause", "Pausiere die Musik", "Halt die Musik an"],
+    ("media_player.media_pause", None, ["Pause", "Pausiere die Musik", "Halt die Musik an",
+                                        "Mach Pause", "Musik pausieren", "Kurz Pause"],
      "Die Musik auf {n} ist pausiert."),
-    ("media_player.media_stop", None, ["Stopp die Musik", "Musik aus", "Beende die Wiedergabe", "Stopp"],
+    ("media_player.media_stop", None, ["Stopp die Musik", "Musik aus", "Beende die Wiedergabe", "Stopp",
+                                       "Mach die Musik aus", "Hör auf zu spielen", "Musik stopp"],
      "Die Wiedergabe auf {n} ist gestoppt."),
-    ("media_player.volume_up", None, ["Mach lauter", "Lauter bitte", "Dreh die Musik lauter", "Lauter"],
+    ("media_player.volume_up", None, ["Mach lauter", "Lauter bitte", "Dreh die Musik lauter", "Lauter",
+                                        "Dreh auf", "Etwas lauter"],
      "{n} ist jetzt lauter."),
-    ("media_player.volume_down", None, ["Mach leiser", "Leiser bitte", "Dreh die Musik leiser", "Leiser"],
+    ("media_player.volume_down", None, ["Mach leiser", "Leiser bitte", "Dreh die Musik leiser", "Leiser",
+                                          "Zu laut", "Etwas leiser"],
      "{n} ist jetzt leiser."),
     ("media_player.seek_relative", {"seconds": 30}, ["Vorspulen", "Spul vor", "Spul 30 Sekunden vor"],
      "Auf {n} 30 Sekunden vorgespult."),
@@ -1823,7 +1901,9 @@ def turn_music_follow(c):
         ("media_player.volume_down", ["Leiser", "Mach leiser", "Etwas leiser"], "Leiser gestellt."),
         ("media_player.media_next_track", ["Nächstes Lied", "Weiter", "Überspringen"], "Nächster Titel."),
         ("media_player.media_pause", ["Pause", "Mach mal Pause", "Halt an"], "Pausiert."),
-        ("media_player.turn_off", ["Mach die Musik aus", "Aus"], "Die Musik ist aus."),
+        # "music off" stops the playback, the speaker itself stays on
+        ("media_player.media_stop", ["Mach die Musik aus", "Aus", "Musik aus", "Schluss jetzt"],
+         "Die Musik ist aus."),
         ("media_player.shuffle_set", ["Und bitte zufällig"], "Die Zufallswiedergabe ist an."),
         ("media_player.media_previous_track", ["Zurück", "Letzter Titel", "Noch mal das vorherige"],
          "Vorheriger Titel."),
@@ -1902,6 +1982,8 @@ def cases():
         ("music:error", s_music_error, {}),
         ("music:unclear_player", s_media_unclear, {}),
         ("music:satellite", s_music_sat, {}),
+        ("music:sat_control", s_music_sat_control, {}),
+        ("music:sat_control_2", s_music_sat_control, {}),
         ("music:library_list", s_library_list, {}), ("music:library_search", s_library_search, {}),
         ("music:library_play", s_library_play, {}),
         ("music:library_favorites", lambda h, loc: s_library_play(h, loc, True), {}),

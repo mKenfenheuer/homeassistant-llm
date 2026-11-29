@@ -20,6 +20,7 @@ CLASSES = (("_occupancy", "occupancy"), ("french_door", "door"), ("flat_door", "
            ("_battery", "battery"), ("_moisture", "moisture"), ("state_of_charge", "battery"))
 
 TRV = "climate.hmip_etrv_b_2_r4m_00a1b2c3d4e5%02d"
+ECHO = "media_player.echo_show_3f2a_media_player_2"
 
 
 def C(svc, eid=None, area=None, **data):
@@ -87,6 +88,18 @@ SCENARIOS = [
     ("broadcast", [{"calls": [["broadcast", {}]]}]),
     ("time", [{"calls": [["get_time", {}]]}]),
     ("thanks", [{"no_tool": True}]),
+    # not meant for the assistant: nothing is done, nothing is said
+    ("background talk", [{"no_tool": True, "silent": True}]),
+    ("asr hallucination", [{"no_tool": True, "silent": True}]),
+    # not understandable: no action, a question back
+    ("lone colour", [{"no_tool": True}]),
+    ("vague status", [{"no_tool": True}]),
+    # the speaker of the voice device is playing
+    ("echo stop", [{"any_of": [[C("media_player.media_stop", ECHO)], [C("media_player.media_pause", ECHO)]]}],
+     {ECHO: "playing"}),
+    ("music off", [{"any_of": [[C("media_player.media_stop", ECHO)], [C("media_player.media_pause", ECHO)]]}],
+     {ECHO: "playing"}),
+    ("radio station", [{"calls": [C("media_player.search_and_play", ECHO, query="@station")]}]),
 ]
 
 
@@ -111,12 +124,12 @@ def main(lang):
     attrs = {e: {"device_class": c} for e, *_ in HOUSE if e.split(".")[0] in ("sensor", "binary_sensor")
              for k, c in CLASSES if k in e}
     scenarios = []
-    for key, turns in SCENARIOS:
+    for key, turns, *extra in SCENARIOS:
         said = L.SAY[key]
         said = [said] if isinstance(said, str) else said
         assert len(said) == len(turns), key
         scenarios.append({"name": key, "unavailable": unavailable, "location": L.AREA["stu"],
-                          "player": "media_player.echo_show_3f2a_media_player_2",
+                          "player": ECHO, "states": extra[0] if extra else {},
                           "turns": [{"text": t, **fill(x, L)} for t, x in zip(said, turns)]})
     json.dump(layout, open(out / "layout.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     json.dump({"lang": L.LANG, "house": "layout.json", "groups": GROUPS, "states": states,

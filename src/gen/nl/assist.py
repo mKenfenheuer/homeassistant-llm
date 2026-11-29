@@ -94,7 +94,8 @@ PLAYLISTS = ["Chill", "Koken", "Feest", "Workout", "Ontspanning", "Zomerhits",
              "Kerstmuziek", "Focus", "Discover Weekly", "Roadtrip", "Jaren 80"]
 STATIONS = ["NPO Radio 1", "NPO Radio 2", "NPO 3FM", "NPO Klassiek", "Qmusic", "Radio 538",
             "Sky Radio", "Radio 10", "100% NL", "Radio Veronica", "SLAM!", "Studio Brussel",
-            "Joe", "Sublime", "BNR Nieuwsradio", "Omroep Brabant"]
+            "Joe", "Sublime", "BNR Nieuwsradio", "Omroep Brabant", "Radio Noordzee",
+            "NPO Radio 4", "NPO Radio 5", "Radio Rijnmond", "Arrow Classic Rock", "KINK"]
 GENRES = ["jazz", "klassieke muziek", "rock", "ontspannende muziek", "kindermuziek",
           "kerstmuziek", "lo-fi", "Nederlandstalige muziek", "hiphop", "muziek om bij te slapen",
           "muziek om bij te koken", "hits uit de jaren 80", "popmuziek", "smartlappen"]
@@ -432,8 +433,16 @@ def music_request():
         return u, {"query": p, "media_type": "playlist"}, f"de playlist {p}"
     if k == "radio":
         s = R.choice(STATIONS)
-        u = R.choice([f"Speel de zender {s}", f"Speel radio {s}", f"Zet {s} aan",
-                      f"Zet de radiozender {s} aan", f"Ik wil naar {s} luisteren"])
+        # "Radio 538" is the whole name: the German v19 searched "Bob" after
+        # training on "Spiel Radio Radio Bob"
+        if "radio" in s.lower():
+            u = R.choice([f"Speel {s}", f"Zet {s} aan", f"Ik wil naar {s} luisteren",
+                          f"Speel de zender {s}", f"Zet {s} op", f"Start {s}"])
+        else:
+            u = R.choice([f"Speel de zender {s}", f"Speel radio {s}", f"Zet {s} aan",
+                          f"Zet de radiozender {s} aan", f"Ik wil naar {s} luisteren",
+                          f"Speel {s}", f"Zet {s} op", f"Ik wil {s} horen",
+                          f"Zet de radio op {s}"])
         return u, {"query": s, "media_type": "radio"}, s
     if k == "genre":
         g = R.choice(GENRES)
@@ -660,23 +669,89 @@ def s_music_sat(h, loc):
     return sample(msgs, "command", [["control", {"actions": acts}]])
 
 
+# bare commands to the speaker of the voice device (it is named in the prompt):
+# the German v19 answered "Stopp" with "Okay." and left the music running
+SAT_CONTROL = [
+    ("media_player.media_stop", None,
+     ["Stop", "Stoppen", "Uit", "Stil", "Wees stil", "Hou op", "Kappen", "Muziek uit",
+      "Zet de muziek uit", "Stop de muziek", "Stop maar", "Hou op met spelen",
+      "Zet de muziek af", "Genoeg muziek", "Muziek stop", "Einde"],
+     ["Gestopt.", "De muziek is uit."]),
+    ("media_player.media_pause", None,
+     ["Pauze", "Pauzeren", "Even pauze", "Pauzeer even", "Zet even stil", "Zet op pauze",
+      "Onderbreek de muziek", "Even stilzetten", "Muziek pauzeren", "Pauze graag",
+      "Zet de muziek even stil"],
+     ["Gepauzeerd."]),
+    ("media_player.media_play", None,
+     ["Speel verder", "Verder spelen", "Ga verder", "Hervat", "Play", "Muziek weer aan",
+      "Hervat de muziek", "Verder afspelen", "En door", "Zet de muziek weer aan"],
+     ["Het afspelen gaat verder.", "Het gaat weer verder."]),
+    ("media_player.media_next_track", None,
+     ["Volgend nummer", "Volgende", "Skip", "Overslaan", "De volgende graag", "Ander nummer",
+      "Niet dit nummer", "Dit nummer vind ik niks", "Volgende liedje", "Spring verder",
+      "Sla over", "Volgend liedje graag", "Sla dit over"],
+     ["Volgend nummer."]),
+    ("media_player.media_previous_track", None,
+     ["Terug", "Vorig nummer", "Nog een keer het vorige", "Het nummer hiervoor",
+      "Een nummer terug", "De vorige graag", "Vorige liedje"],
+     ["Vorig nummer."]),
+    ("media_player.volume_up", None,
+     ["Harder", "Zet harder", "Harder graag", "Iets harder", "Draai open", "Ik hoor niks",
+      "Draai harder", "Een beetje harder", "Nog harder", "Zet eens harder", "Volume omhoog"],
+     ["Harder gezet."]),
+    ("media_player.volume_down", None,
+     ["Zachter", "Zet zachter", "Iets zachter", "Draai zachter", "Te hard", "Het is te hard",
+      "Niet zo hard", "Draai het zachter", "Een beetje zachter", "Nog zachter", "Volume omlaag"],
+     ["Zachter gezet."]),
+    ("media_player.volume_mute", {"is_volume_muted": True},
+     ["Geluid uit", "Dempen", "Mute", "Zet het geluid uit"], ["Het geluid is uit."]),
+]
+
+
+def s_music_sat_control(h, loc):
+    """Bare media command, the voice device has its own speaker playing (or
+    paused for 'Speel verder'): act on that speaker, no state read."""
+    rooms = [r for r in h.rooms if r not in C.OUTDOOR]
+    if not rooms:
+        return None
+    loc = R.choice(rooms)
+    own = [e for e in h.of("media_player", loc) if e.voice and e.state != "unavailable"]
+    sat = R.choice(own) if own else h.add_voice_media(loc)
+    if sat is None:
+        return None
+    h.set_sat_player(sat, loc)
+    if R.random() < 0.5:
+        add_speaker(h, loc if R.random() < 0.5 else None)
+    svc, data, users, confs = R.choice(SAT_CONTROL)
+    title, artist = R.choice(TRACKS)
+    sat.state = "paused" if svc == "media_player.media_play" else "playing"
+    sat.attrs.update(media_title=title, media_artist=artist)
+    acts = [action(svc, [sat], data)]
+    msgs = base_msgs(h, loc) + [user(R.choice(users))]
+    msgs += call_turn("control", {"actions": acts}, C.ok_result(acts), R.choice(confs))
+    return sample(msgs, "command", [["control", {"actions": acts}]])
+
+
 UNCLEAR_MEDIA = [
     ("media_player.media_next_track", None, ["Volgend nummer", "Volgende nummer graag",
                                              "Spring naar het volgende nummer",
-                                             "Sla dit nummer over", "Volgende"],
+                                             "Sla dit nummer over", "Volgende", "Skip",
+                                             "Een ander nummer graag", "Het volgende liedje graag"],
      "Volgend nummer op {n}."),
     ("media_player.media_previous_track", None, ["Vorig nummer", "Een nummer terug",
                                                  "Vorige nummer", "Terug"],
      "Vorig nummer op {n}."),
-    ("media_player.media_pause", None, ["Pauze", "Pauzeer de muziek", "Zet de muziek even stil"],
+    ("media_player.media_pause", None, ["Pauze", "Pauzeer de muziek", "Zet de muziek even stil",
+                                        "Even pauze", "Muziek pauzeren", "Zet op pauze"],
      "De muziek op {n} is gepauzeerd."),
-    ("media_player.media_stop", None, ["Stop de muziek", "Muziek uit", "Stop het afspelen", "Stop"],
+    ("media_player.media_stop", None, ["Stop de muziek", "Muziek uit", "Stop het afspelen", "Stop",
+                                       "Zet de muziek uit", "Hou op met spelen", "Muziek stoppen"],
      "Het afspelen op {n} is gestopt."),
     ("media_player.volume_up", None, ["Zet harder", "Harder graag", "Zet de muziek harder",
-                                      "Harder"],
+                                      "Harder", "Draai harder", "Iets harder"],
      "{n} staat nu harder."),
     ("media_player.volume_down", None, ["Zet zachter", "Zachter graag", "Zet de muziek zachter",
-                                        "Zachter"],
+                                        "Zachter", "Te hard", "Iets zachter"],
      "{n} staat nu zachter."),
     ("media_player.seek_relative", {"seconds": 30}, ["Vooruitspoelen", "Spoel vooruit",
                                                      "Spoel 30 seconden vooruit"],
@@ -1855,7 +1930,9 @@ def turn_music_follow(c):
         ("media_player.media_next_track", ["Volgend nummer", "Volgende", "Overslaan"],
          "Volgend nummer."),
         ("media_player.media_pause", ["Pauze", "Even pauze", "Zet even op pauze"], "Gepauzeerd."),
-        ("media_player.turn_off", ["Zet de muziek uit", "Uit"], "De muziek is uit."),
+        # "music off" stops the playback, the speaker itself stays on
+        ("media_player.media_stop", ["Zet de muziek uit", "Uit", "Muziek uit", "Nu is het genoeg"],
+         "De muziek is uit."),
         ("media_player.shuffle_set", ["En graag door elkaar"], "Shuffle staat aan."),
         ("media_player.media_previous_track", ["Terug", "Vorige nummer", "Nog een keer het vorige"],
          "Vorig nummer."),
@@ -1937,6 +2014,8 @@ def cases():
         ("music:error", s_music_error, {}),
         ("music:unclear_player", s_media_unclear, {}),
         ("music:satellite", s_music_sat, {}),
+        ("music:sat_control", s_music_sat_control, {}),
+        ("music:sat_control_2", s_music_sat_control, {}),
         ("music:library_list", s_library_list, {}), ("music:library_search", s_library_search, {}),
         ("music:library_play", s_library_play, {}),
         ("music:library_favorites", lambda h, loc: s_library_play(h, loc, True), {}),
