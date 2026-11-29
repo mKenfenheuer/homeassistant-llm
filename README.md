@@ -1,4 +1,4 @@
-<img src="brand/logo.svg" alt="HA LLM" height="80">
+<img src="custom_components/ha_llm_agent/brand/logo@2x.png" alt="HA LLM, local voice assistant" height="80">
 
 Local voice assistant components for Home Assistant, running on the GPU of
 the Home Assistant host (NVIDIA, AMD, Intel) or on the CPU, without cloud. The
