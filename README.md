@@ -1,5 +1,7 @@
 <img src="custom_components/ha_llm_agent/brand/logo@2x.png" alt="HA LLM, local voice assistant" height="80">
 
+[![Downloads](https://img.shields.io/github/downloads/mKenfenheuer/homeassistant-llm/total?label=downloads)](https://github.com/mKenfenheuer/homeassistant-llm/releases) [![Release](https://img.shields.io/github/v/release/mKenfenheuer/homeassistant-llm)](https://github.com/mKenfenheuer/homeassistant-llm/releases/latest) [![License](https://img.shields.io/github/license/mKenfenheuer/homeassistant-llm)](LICENSE)
+
 Local voice assistant components for Home Assistant, running on the GPU of
 the Home Assistant host (NVIDIA, AMD, Intel) or on the CPU, without cloud. The
 goal is the complete Assist pipeline locally: speech-to-text, conversation and
