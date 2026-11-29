@@ -19,7 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-The conversation model (mkenfenheuer/qwen2.5-3b-homeassistant-GGUF) is not
-covered by this license: it is built with Qwen and is under the Qwen RESEARCH
-LICENSE, non-commercial use only.

@@ -230,3 +230,10 @@ every push together with the consistency check of each generator.
   recording. Text-to-speech streams sentence by sentence.
 - Text-to-speech writes numbers and units as words only for German and
   English. Other languages get the text as it is.
+
+## License
+
+The code in this repository (integration, apps, generators and training
+scripts) is under the [MIT License](LICENSE). The conversation model on
+Hugging Face is built with Qwen and stays under the Qwen RESEARCH LICENSE,
+non-commercial use only.
