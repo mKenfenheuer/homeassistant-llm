@@ -1,5 +1,7 @@
 {
   "name": "HA LLM Agent (local)",
+  "filename": "ha_llm_agent.zip",
   "hide_default_branch": true,
-  "homeassistant": "2026.10.0"
+  "homeassistant": "2026.10.0",
+  "zip_release": true
 }

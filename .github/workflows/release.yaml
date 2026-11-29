@@ -1,0 +1,29 @@
+# Attaches the integration as ha_llm_agent.zip to every published release.
+# HACS installs from this asset (hacs.json: zip_release) and counts its downloads.
+name: Release asset
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version
+        run: |
+          v=$(jq -r .version custom_components/ha_llm_agent/manifest.json)
+          [ "v$v" = "${{ github.event.release.tag_name }}" ] || [ "$v" = "${{ github.event.release.tag_name }}" ] \
+            || { echo "manifest version $v does not match tag ${{ github.event.release.tag_name }}"; exit 1; }
+      - name: Zip the integration
+        run: |
+          cd custom_components/ha_llm_agent
+          zip -r -X "$GITHUB_WORKSPACE/ha_llm_agent.zip" . -x "__pycache__/*" "*.pyc"
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" ha_llm_agent.zip --clobber
