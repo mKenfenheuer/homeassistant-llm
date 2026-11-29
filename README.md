@@ -28,9 +28,14 @@ app for speech-to-text and a cloud conversation agent.
    this repository. Install and start "HA Whisper", "HA LLM Inference"
    and/or "HA TTS".
    On the first start each app downloads its model.
-2. **Integration:** In HACS → ⋮ → Custom repositories add the same URL with
-   type "Integration". Install "HA LLM Agent (local)" and restart Home
-   Assistant.
+2. **Integration:** Open the repository in the Home Assistant Marketplace
+   (HACS on Home Assistant before 2026.11) with the button below, install "HA
+   LLM Agent (local)" and restart Home Assistant.
+
+   [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mKenfenheuer&repository=homeassistant-llm&category=integration)
+
+   Without the button: in the Marketplace (or HACS) → ⋮ → Custom repositories
+   add the URL of this repository with type "Integration".
 3. **Setup:** Add "HA LLM Agent (local)" once per app and choose
    "Speech-to-text", "Conversation agent" or "Text-to-speech". The URL of the
    installed app is filled in. In Settings → Voice assistants select
@@ -151,6 +156,7 @@ tools, via the Anthropic API) reaches 90.7 % correct tool calls and 74.0 %
 matching answers, with a median of 1.46 s per call. v17 on an RTX 3090 takes
 0.40 s.
 
+<!-- ha-marketplace:exclude-start -->
 ## Training
 
 ```bash
@@ -208,6 +214,8 @@ device type or a changed tool result goes into every generator in
 keys and placeholders, the same case names, and per case the same category
 and the same tools and services. The GitHub action `Languages` runs it on
 every push together with the consistency check of each generator.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Limits
 
