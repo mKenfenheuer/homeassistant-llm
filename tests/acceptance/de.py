@@ -126,7 +126,7 @@ NAME = {
     'valve.hama_outdoor_plug_02_relay': 'Tropfschlauch Loggia',
     'weather.millbrook': 'Millbrook',
 }
-WORDS = {'station': 'Radio Siegen', "offline": ["nicht"]}  # "nicht erreichbar", "reagiert nicht"
+WORDS = {'station': 'Radio Siegen', 'station_short': 'Siegen', "offline": ["nicht"]}  # "nicht erreichbar", "reagiert nicht"
 SAY = {
     'galley light': 'Mach das Licht in der Kochnische an',
     'master suite shutter': 'Schließ das Rollo im Elternzimmer',
@@ -174,5 +174,14 @@ SAY = {
     'vague status': 'Wie ist der Status?',
     'echo stop': 'Stopp',
     'music off': 'Mach die Musik aus',
+    'echo pause': 'Pause',
+    'echo louder': 'Lauter',
+    'echo next': 'Nächstes Lied',
+    'echo volume': 'Stell die Lautstärke auf 30 Prozent',
+    'holiday while music': 'Mach den Ferienmodus an',
+    'talk, then command': ['Wir müssen morgen noch zum Bäcker', 'Mach das Licht in der Kochnische an'],
+    'shutters stop': 'Stopp die Rollos im Erdgeschoss',
+    'mowbot home': 'Schick die Rasenrobbe in die Ladestation',
+    'entrance occupancy': 'Ist im Windfang jemand?',
     'radio station': 'Spiel Radio Siegen',
 }

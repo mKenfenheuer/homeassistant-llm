@@ -99,7 +99,24 @@ SCENARIOS = [
      {ECHO: "playing"}),
     ("music off", [{"any_of": [[C("media_player.media_stop", ECHO)], [C("media_player.media_pause", ECHO)]]}],
      {ECHO: "playing"}),
-    ("radio station", [{"calls": [C("media_player.search_and_play", ECHO, query="@station")]}]),
+    ("echo pause", [{"calls": [C("media_player.media_pause", ECHO)]}], {ECHO: "playing"}),
+    ("echo louder", [{"calls": [C("media_player.volume_up", ECHO)]}], {ECHO: "playing"}),
+    ("echo next", [{"calls": [C("media_player.media_next_track", ECHO)]}], {ECHO: "playing"}),
+    ("echo volume", [{"calls": [C("media_player.volume_set", ECHO, volume_level=0.3)]}],
+     {ECHO: "playing"}),
+    # music is no reason to stay silent; talk first, then a real command
+    ("holiday while music", [{"calls": [C("input_boolean.turn_on", "input_boolean.holiday")]}],
+     {ECHO: "playing"}),
+    ("talk, then command", [{"no_tool": True, "silent": True},
+                            {"any_of": [[C("light.turn_on", "light.galley")],
+                                        [C("light.turn_on", area="@gal")]]}]),
+    ("shutters stop", [{"calls": [C("cover.stop_cover", "cover.downstairs_shutters")]}]),
+    ("mowbot home", [{"calls": [C("lawn_mower.dock", "lawn_mower.yard_mowbot")]}]),
+    ("entrance occupancy", [{"calls": [G("binary_sensor.mmwave_02_occupancy")]}]),
+    # "Spiel Radio Siegen": the station is "Radio Siegen" or "Siegen" -- both find it
+    ("radio station", [{"any_of": [[C("media_player.search_and_play", ECHO, query="@station")],
+                                   [C("media_player.search_and_play", ECHO,
+                                      query="@station_short")]]}]),
 ]
 
 

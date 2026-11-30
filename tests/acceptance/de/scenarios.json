@@ -1865,6 +1865,340 @@
    ]
   },
   {
+   "name": "echo pause",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Pause",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.media_pause",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "echo louder",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Lauter",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.volume_up",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "echo next",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Nächstes Lied",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.media_next_track",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "echo volume",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Stell die Lautstärke auf 30 Prozent",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.volume_set",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ],
+        "data": {
+         "volume_level": 0.3
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "holiday while music",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Mach den Ferienmodus an",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "input_boolean.turn_on",
+        "entity_id": [
+         "input_boolean.holiday"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "talk, then command",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Wir müssen morgen noch zum Bäcker",
+     "no_tool": true,
+     "silent": true
+    },
+    {
+     "text": "Mach das Licht in der Kochnische an",
+     "any_of": [
+      [
+       [
+        "control",
+        {
+         "service": "light.turn_on",
+         "entity_id": [
+          "light.galley"
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "light.turn_on",
+         "area": "Kochnische"
+        }
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shutters stop",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Stopp die Rollos im Erdgeschoss",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "cover.stop_cover",
+        "entity_id": [
+         "cover.downstairs_shutters"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mowbot home",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Schick die Rasenrobbe in die Ladestation",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "lawn_mower.dock",
+        "entity_id": [
+         "lawn_mower.yard_mowbot"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "entrance occupancy",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Ist im Windfang jemand?",
+     "calls": [
+      [
+       "get_state",
+       {
+        "entity_ids": [
+         "binary_sensor.mmwave_02_occupancy"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "name": "radio station",
    "unavailable": [
     "binary_sensor.mmwave_01_occupancy",
@@ -1884,18 +2218,34 @@
    "turns": [
     {
      "text": "Spiel Radio Siegen",
-     "calls": [
+     "any_of": [
       [
-       "control",
-       {
-        "service": "media_player.search_and_play",
-        "entity_id": [
-         "media_player.echo_show_3f2a_media_player_2"
-        ],
-        "data": {
-         "query": "Radio Siegen"
+       [
+        "control",
+        {
+         "service": "media_player.search_and_play",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ],
+         "data": {
+          "query": "Radio Siegen"
+         }
         }
-       }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "media_player.search_and_play",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ],
+         "data": {
+          "query": "Siegen"
+         }
+        }
+       ]
       ]
      ]
     }

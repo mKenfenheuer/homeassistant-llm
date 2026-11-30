@@ -181,6 +181,12 @@ def voice_media_name():
                      f"Atom Echo {hx[:6]} Media Player"])
 
 
+HUMIDITY_SPOTS = [("Serverschrank", "am Serverschrank"), ("Aquarium", "am Aquarium"),
+                  ("Terrarium", "im Terrarium"), ("Humidor", "im Humidor"),
+                  ("Gewächshaus", "im Gewächshaus"), ("Weinregal", "am Weinregal"),
+                  ("Werkbank", "an der Werkbank"), ("Kleiderschrank", "im Kleiderschrank"),
+                  ("Filamentbox", "in der Filamentbox"), ("Klavier", "am Klavier"),
+                  ("Bücherregal", "am Bücherregal"), ("Wickeltisch", "am Wickeltisch")]
 BRAND_VACUUM = ["S8 MaxV Ultra", "Roborock S7", "Dreame L10s", "Roomba i7",
                 "Deebot X1", "Valetudo"]
 MOWERS = ["Automower", "Mählanie", "Rasenroboter", "Gardena Sileno", "Worx Landroid"]
@@ -458,6 +464,22 @@ class House:
                          state=str(R.randint(35, 70)),
                          attrs={"device_class": "humidity",
                                 "unit_of_measurement": "%"})
+            if not outdoor and R.random() < 0.15:
+                # a sensor at a thing, not a room: asked for by that thing
+                spot, prep = R.choice(HUMIDITY_SPOTS)
+                self.add("sensor", room, "Luftfeuchtigkeit", "f", ["humidity", spot.lower()],
+                         name=R.choice([f"{spot} Luftfeuchte", f"Luftfeuchtigkeit {spot}",
+                                        f"{spot} Humidity"]),
+                         state=str(R.randint(30, 75)),
+                         attrs={"device_class": "humidity", "unit_of_measurement": "%",
+                                "_spot": prep})
+            if not outdoor and R.random() < 0.2:
+                # presence radar per room ("Ist jemand im Bad?"); v20 read the windows
+                self.add("binary_sensor", room, "Anwesenheit", "f", ["presence"],
+                         name=R.choice([f"Anwesenheit {room}", f"{room} Presence",
+                                        f"Präsenz {room}", f"{room} Belegung"]),
+                         state=R.choice(["on", "off"]),
+                         attrs={"device_class": R.choice(["occupancy", "presence"])})
             if not outdoor and R.random() < 0.35:
                 self.add("binary_sensor", room, "Fenster", "n",
                          ["fenster", "window"],
@@ -1761,6 +1783,32 @@ def pick_command(h, loc):
     return None
 
 
+# Services that are only one branch of a broad intent (stopping a cover is 8 %
+# of i_cover) get a case of their own, so every service gets the same share.
+# v20 ignored "Schalte die Klimaanlage ein" and "Schalte den Urlaubsmodus ein".
+SERVICE_CASES = [
+    ("cover.stop_cover", i_cover), ("cover.set_cover_position", i_cover),
+    ("media_player.turn_on", i_media), ("media_player.turn_off", i_media),
+    ("media_player.volume_set", i_media),
+    ("vacuum.start", i_vacuum), ("vacuum.return_to_base", i_vacuum), ("vacuum.pause", i_vacuum),
+    ("lawn_mower.dock", i_mower), ("lawn_mower.pause", i_mower),
+    ("script.turn_on", i_scene),
+    ("alarm_control_panel.alarm_arm_night", i_alarm), ("alarm_control_panel.alarm_disarm", i_alarm),
+    ("input_boolean.turn_on", i_toggle), ("input_boolean.turn_off", i_toggle),
+    ("climate.turn_on", i_climate), ("climate.turn_off", i_climate),
+    ("lock.unlock", i_lock), ("valve.close_valve", i_valve),
+]
+
+
+def pick_service(h, loc):
+    """A command of the intent FORCE["svc_intent"] that uses FORCE["svc"]."""
+    for _ in range(60):
+        out = FORCE["svc_intent"](h, loc)
+        if out and len(out[1]) == 1 and out[1][0]["service"] == FORCE["svc"]:
+            return out
+    return None
+
+
 # --------------------------------------------------------------------------
 # sample categories
 # --------------------------------------------------------------------------
@@ -1769,7 +1817,7 @@ def base_msgs(h, loc):
 
 
 def s_command(h, loc):
-    out = pick_command(h, loc)
+    out = pick_service(h, loc) if FORCE.get("svc") else pick_command(h, loc)
     if not out:
         return None
     user, actions, conf = out
@@ -1839,6 +1887,13 @@ def _state_word(e: Ent) -> str:
     return s
 
 
+def presence_sensors(h):
+    """One presence sensor per room (a second one makes the question unclear)."""
+    out = [e for e in h.of("binary_sensor") if e.attrs.get("device_class")
+           in ("occupancy", "presence") and e.area and e.state != "unavailable"]
+    return [e for e in out if sum(x.area == e.area for x in out) == 1]
+
+
 def s_question(h, loc):
     """State question -> get_state -> grounded German answer."""
     kinds = []
@@ -1873,6 +1928,8 @@ def s_question(h, loc):
         kinds += ["media"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"]:
         kinds += ["humidity"]
+    if presence_sensors(h):
+        kinds += ["presence"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") == "power"]:
         kinds += ["power"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") in ("moisture", "battery")]:
@@ -1934,11 +1991,30 @@ def s_question(h, loc):
         ids, must = [e], [val]
     elif kind == "humidity":
         e = R.choice([e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"])
-        prep = ROOM_BY_NAME[e.area][1] if e.area else ""
+        prep = e.attrs.get("_spot") or (ROOM_BY_NAME[e.area][1] if e.area in ROOM_BY_NAME else "")
+        if not e.attrs.get("_spot") and [x for x in h.of("sensor", e.area)
+                                         if x.attrs.get("_spot")]:
+            return None       # the room also holds a spot sensor: room words are unclear
         user = R.choice([f"Wie hoch ist die Luftfeuchtigkeit {prep}?",
-                         f"Wie feucht ist es {prep}?"]).replace("  ", " ")
+                         f"Wie feucht ist es {prep}?", f"Wie hoch ist die Luftfeuchte {prep}?",
+                         f"Luftfeuchtigkeit {prep}?", f"Wie viel Luftfeuchtigkeit ist {prep}?",
+                         f"Was sagt die Luftfeuchte {prep}?"]).replace("  ", " ")
         ans = f"Die Luftfeuchtigkeit {prep} liegt bei {e.state} Prozent.".replace("  ", " ")
         ids, must = [e], [e.state]
+    elif kind == "presence":
+        e = R.choice(presence_sensors(h))
+        prep = ROOM_BY_NAME[e.area][1] if e.area in ROOM_BY_NAME else f"im Bereich {e.area}"
+        user = R.choice([f"Ist jemand {prep}?", f"Ist {prep} jemand?", f"Ist gerade jemand {prep}?",
+                         f"Ist {prep} gerade jemand?", f"Hält sich jemand {prep} auf?",
+                         f"Ist {prep} jemand anwesend?", f"Ist {prep} noch jemand?",
+                         f"Sitzt jemand {prep}?"])
+        if e.state == "on":
+            ans = R.choice([f"Ja, {prep} ist gerade jemand.", f"Ja, {prep} ist jemand."])
+            must = ["jemand"]
+        else:
+            ans = R.choice([f"Nein, {prep} ist gerade niemand.", f"Nein, {prep} ist niemand."])
+            must = ["niemand"]
+        ids = [e]
     elif kind == "generic":
         e = R.choice([e for e in h.of("sensor")
                       if e.attrs.get("device_class") in ("moisture", "battery")])
@@ -2491,20 +2567,51 @@ NOISE_TALK = [
     "weil der Bus wieder Verspätung hatte", "Wir müssen noch einkaufen gehen, glaube ich",
     "Nein, die andere", "Hast du das gesehen?", "Echt jetzt?", "Das ist doch Quatsch",
     "Ich ruf dich später zurück", "Wo hast du meinen Schlüssel hingelegt?",
-    "Komm, wir gehen los", "Der Film war ziemlich langweilig", "Mama, wann gibt es Essen?",
-    "Hör auf, deinen Bruder zu ärgern", "Und was hat der Arzt gesagt?",
-    "Ich hab heute keine Lust zu kochen", "Lass uns das morgen besprechen",
-    "Genau, und dann sind wir nach Hause gefahren", "Moment, ich bin gleich bei dir",
+    "Der Film war ziemlich langweilig", "Mama, wann gibt es Essen?",
+    "Und was hat der Arzt gesagt?",
+    "Ich hab heute keine Lust zu kochen", "Genau, und dann sind wir nach Hause gefahren", "Moment, ich bin gleich bei dir",
     "Gestern war das Licht im Flur die ganze Nacht an", "Die Heizung bei Oma ist kaputt",
     "Wir sollten mal einen neuen Fernseher kaufen", "Der Rollladen klemmt schon wieder, sagt Papa",
     "Ich finde, die Musik von gestern war besser", "Das Wetter soll ja am Wochenende schön werden",
     "Hat Tim schon angerufen?", "Ich glaube, er kommt erst um acht", "Das kostet doch viel zu viel",
     "Schatz, hast du die Post reingeholt?", "Nee, das passt schon so", "Ach komm, echt?",
     "Wie war die Arbeit heute?", "Ich muss morgen früh raus", "Das ist ja unglaublich",
-    "Und dann, und dann ist er einfach gegangen", "Jaja, mach ich gleich",
-    "Ich hab dir doch gesagt, dass das nicht geht", "Der Hund muss noch raus",
+    "Und dann, und dann ist er einfach gegangen", "Ich hab dir doch gesagt, dass das nicht geht", "Der Hund muss noch raus",
     "In der Küche riecht es irgendwie komisch", "Hast du die Spülmaschine schon ausgeräumt?",
     "Heute Abend kommt Fußball", "Die Kinder schlafen endlich", "Na, wie geht's dir?",
+    # v21: more talk, so the case keeps its full share without repeats
+    "Hast du schon mit deiner Schwester telefoniert?", "Der Nachbar hat schon wieder geparkt, wo er nicht darf",
+    "Ich hab vergessen, Milch zu kaufen", "Morgen muss ich zum Zahnarzt",
+    "Weißt du noch, wie das Restaurant hieß?", "Die Katze sitzt schon wieder auf dem Sofa",
+    "Ich glaube, das Paket kommt erst am Montag", "Wann fängt eigentlich das Konzert an?",
+    "Die Präsentation lief richtig gut", "Ich bin total müde heute",
+    "Der Kuchen ist im Ofen ganz schön aufgegangen", "Wir waren am Wochenende im Zoo",
+    "Hat Lisa sich schon gemeldet?", "Das Auto muss nächste Woche in die Werkstatt",
+    "Die Waschmaschine war gestern ziemlich laut", "Ich hab das Buch fast durch",
+    "Kommst du heute später nach Hause?", "Opa hat gestern Geburtstag gehabt",
+    "Das Spiel ist unentschieden ausgegangen", "Ich finde die neue Serie echt spannend",
+    "Wo waren wir stehen geblieben?", "Der Zug ist ausgefallen, also bin ich gelaufen",
+    "Das Licht im Treppenhaus war gestern wieder kaputt", "Die Heizung im Büro funktioniert nicht richtig, sagt mein Chef",
+    "Die Musik im Laden war furchtbar", "Wir könnten im Sommer nach Italien fahren",
+    "Ich hab heute Mittag Nudeln gegessen", "Der Hausmeister kommt am Donnerstag",
+    "Mein Handy ist gleich leer", "Erzähl mal, wie war der Urlaub?",
+    "Das ist ja eine tolle Idee", "Keine Ahnung, frag deinen Vater",
+    "Der Kleine hat heute im Kindergarten gemalt", "Es hat die ganze Nacht geregnet",
+    "Ich muss noch die Steuererklärung machen", "Der Rasen müsste mal wieder gemäht werden, meint Oma",
+    "Die Pizza von gestern war besser", "Wir sollten mehr Sport machen",
+    "Ich hab die Rechnung schon bezahlt", "Das klingt nach einem guten Plan",
+    "Nein, ich hab keine Zeit am Samstag", "Ich hab gehört, die Bäckerei macht zu",
+    "Die Nachbarn feiern heute wieder", "Er hat gesagt, er ruft morgen an",
+    "Der Film fängt um acht an, glaube ich", "Das ist mir egal, entscheide du",
+    "Hast du gesehen, wie viel Schnee draußen liegt?", "Die Fenster müssten mal geputzt werden",
+    "Ich hätte gern noch einen Kaffee", "Das neue Sofa kommt erst im März",
+    "Sie hat die Prüfung bestanden", "Was gibt es heute zum Abendessen?",
+    "Der Fernseher bei Oma ist viel zu laut eingestellt", "Ich hab den Schlüssel im Auto liegen lassen",
+    "Wir brauchen noch Geschenkpapier", "Das hat ewig gedauert beim Arzt",
+    "Der Hund hat die ganze Nacht gebellt", "Kannst du dir das vorstellen?",
+    "Das erzähl ich dir später", "Die Kinder streiten schon wieder",
+    "Puh, war das ein langer Tag", "Ich glaub, ich werd krank",
+    "Gestern hat der Rollladen im Schlafzimmer so gequietscht", "Die Lampe im Flur hat Oma ausgesucht",
 ]
 NOISE_ASR = [
     "Untertitel im Auftrag des ZDF, 2017", "Untertitel der Amara.org-Community",
@@ -2513,8 +2620,22 @@ NOISE_ASR = [
     "Copyright WDR 2021", "SWR 2020", "Untertitel: ARD Text im Auftrag von Funk",
     "[Musik]", "*Musik*", "(Musik)", "[Applaus]", "(Lachen)", "...", ".", "Hm", "Hmm",
     "Äh", "Ähm", "Mhm", "Okay okay", "Hä?", "Was?", "Ja", "Nein nein", "Ach so",
-    "Und", "Also", "Tja", "Na ja", "Oh", "Hallo? Hallo?", "Psst", "Ich danke Ihnen.",
+    "Und", "Also", "Tja", "Na ja", "Oh", "Hallo? Hallo?", "Ich danke Ihnen.",
     "Abonniert den Kanal!", "Das war's für heute.", "Amen.", "Tschüss, bis dann",
+    # v21: more of what Whisper writes for music, TV and silence
+    "Untertitel im Auftrag des ZDF, 2020", "Untertitel im Auftrag des ZDF, 2021",
+    "Untertitelung im Auftrag des ZDF, 2018", "Untertitel von Stephanie Geiges",
+    "Untertitel: Michael Wenzel", "Copyright WDR 2019", "Copyright WDR 2020",
+    "Untertitel: BR 2018", "NDR 2019", "Mit freundlicher Unterstützung von",
+    "Vielen Dank.", "Danke schön.", "Danke für Ihre Aufmerksamkeit.", "Bis bald!",
+    "Wir sehen uns im nächsten Video.", "Lasst gerne ein Like da.",
+    "Das war's von mir.", "Ciao!", "Tschau.", "Gute Nacht.",
+    "[Musik spielt]", "[Lachen]", "[Gelächter]", "(Musik spielt)", "(Applaus)", "[Stille]",
+    "[unverständlich]", "(unverständlich)", "♪ ♪ ♪", "♪", "*Applaus*", "*lacht*",
+    "Mmh", "Hm hm", "Äh ja", "Ähm ja", "Ja ja", "Ne", "Na", "Hä", "Oh je", "Ups",
+    "Okay", "Gut", "Genau", "Na gut", "So so", "Ach", "Aha", "Mhm, ja",
+    "Ja, ja, ja", "Nee", "Oh Mann", "Boah", "Hallo?", "Wie?",
+    "Untertitel der Amara.org-Community 2019", "ZDF 2017", "© BR 2021",
 ]
 
 
@@ -2528,12 +2649,65 @@ def s_noise(h, loc):
                                   ("Bohemian Rhapsody", "Queen")])
         sat.state = "playing"
         sat.attrs.update(media_title=title, media_artist=artist)
-    text = R.choice(users)
-    if not text.startswith(("[", "(", "*", ".")):
-        text = voice(text)
-    msgs = base_msgs(h, loc) + [{"role": "user", "content": text},
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": noise_text(users)},
                                 {"role": "assistant", "content": ""}]
     return msgs, {"cat": "chat", "gold": [], "no_history": R.random() < 0.6}
+
+
+def noise_text(users=None):
+    """A noise sentence as Whisper writes it: punctuation and case vary, but
+    no wake word, "bitte" or "mal" -- those belong to commands."""
+    users = users or R.choice([NOISE_TALK, NOISE_ASR])
+    text = R.choice(users)
+    if users is NOISE_TALK and R.random() < 0.3:
+        # talk to someone else in the room, by name or pet name
+        text = R.choice(["Schatz, ", "Du, ", "Mama, ", "Papa, ", "Also, ", "Ach, ", "Weißt du, ",
+                         "Tim, ", "Anna, ", "Hör mal, ", "Ey, ", "Oma, "]) + \
+            (text[0].lower() + text[1:] if not text[1:2].isupper() else text)
+    elif users is NOISE_ASR and R.random() < 0.3:
+        # Whisper strings several fragments together
+        text = text + " " + R.choice(NOISE_ASR)
+    if text.startswith(("[", "(", "*", ".", "♪")):
+        return text
+    r = R.random()
+    if r < 0.3:
+        return text.rstrip("?.!")
+    if r < 0.4:
+        return text.rstrip("?.!").lower()
+    return text
+
+
+def music_on(h):
+    """The speaker of the voice device plays music (if there is one)."""
+    sat = h.sat_player
+    if sat is not None and sat.state != "unavailable":
+        title, artist = R.choice([("Yellow", "Coldplay"), ("Atemlos", "Helene Fischer"),
+                                  ("Bohemian Rhapsody", "Queen"), ("Hello", "Adele")])
+        sat.state = "playing"
+        sat.attrs.update(media_title=title, media_artist=artist)
+
+
+# Contrast to the noise cases: v20 learned silence too broadly and ignored
+# "Schalte den Urlaubsmodus ein" or "Stopp" while music played. The same
+# conversation holds background talk (silent) and a real command (acted on).
+def s_noise_command(h, loc):
+    """Noise (empty answer) before or after a real command in one conversation."""
+    if R.random() < 0.5:
+        music_on(h)
+    out = s_command(h, loc)
+    if not out:
+        return None
+    msgs, meta = out
+    noise = [{"role": "user", "content": noise_text()}, {"role": "assistant", "content": ""}]
+    if R.random() < 0.6:
+        return msgs[:1] + noise + msgs[1:], meta
+    return msgs + noise, {"cat": "chat", "gold": []}
+
+
+def s_command_playing(h, loc):
+    """A command while the voice device plays music: music is no reason to be silent."""
+    music_on(h)
+    return s_command(h, loc)
 
 
 # Addressed to the assistant but not understandable: an incomplete command, a
@@ -3519,7 +3693,7 @@ def history_prefix(h, loc):
 
 QKINDS = ["temp", "outdoor", "forecast", "climate", "onoff", "which_lights", "which_covers", "windows",
           "door", "car", "lock",
-          "alarm", "media", "humidity", "power", "generic", "robot_battery"]
+          "alarm", "media", "humidity", "power", "generic", "robot_battery", "presence"]
 
 
 def build_cases():
@@ -3527,6 +3701,8 @@ def build_cases():
     one case per command intent, per question kind, per error/unknown
     variant and per conversation turn type."""
     cases = [(f"command:{fn.__name__}", s_command, {"intent": fn}) for fn, _ in COMMANDS]
+    cases += [(f"command:svc:{svc}", s_command, {"svc": svc, "svc_intent": fn})
+              for svc, fn in SERVICE_CASES]
     cases += [(f"question:{k}", s_question, {"qkind": k}) for k in QKINDS]
     cases += [("compound", s_compound, {}), ("compound:question", s_compound_question, {}),
               ("relative_climate", s_relative_climate, {}),
@@ -3535,6 +3711,8 @@ def build_cases():
               ("chat", s_chat, {}),
               ("noise:talk", s_noise, {"noise": "talk"}),
               ("noise:asr", s_noise, {"noise": "asr"}),
+              ("noise:command", s_noise_command, {}),
+              ("command:playing", s_command_playing, {}),
               ("unclear:fragment", s_unclear, {"unclear": "fragment"}),
               ("unclear:word", s_unclear, {"unclear": "word"}),
               ("unclear:vague", s_unclear, {"unclear": "vague"}),

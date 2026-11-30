@@ -715,6 +715,10 @@ def s_music_sat_control(h, loc):
     if R.random() < 0.5:
         add_speaker(h, loc if R.random() < 0.5 else None)
     svc, data, users, confs = R.choice(SAT_CONTROL)
+    if C.FORCE.get("sat_short"):
+        # one or two words while music plays ("Stopp", "Lauter"): as short as
+        # noise, but a command (v20 stayed silent on "Stopp")
+        users = [u for u in users if len(u.split()) <= 2] or users
     title, artist = R.choice(TRACKS)
     sat.state = "paused" if svc == "media_player.media_play" else "playing"
     sat.attrs.update(media_title=title, media_artist=artist)
@@ -1984,6 +1988,7 @@ def cases():
         ("music:satellite", s_music_sat, {}),
         ("music:sat_control", s_music_sat_control, {}),
         ("music:sat_control_2", s_music_sat_control, {}),
+        ("music:sat_short", s_music_sat_control, {"sat_short": True}),
         ("music:library_list", s_library_list, {}), ("music:library_search", s_library_search, {}),
         ("music:library_play", s_library_play, {}),
         ("music:library_favorites", lambda h, loc: s_library_play(h, loc, True), {}),

@@ -1865,6 +1865,340 @@
    ]
   },
   {
+   "name": "echo pause",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Pause",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.media_pause",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "echo louder",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Louder",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.volume_up",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "echo next",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Next song",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.media_next_track",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "echo volume",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Set the volume to 30 percent",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "media_player.volume_set",
+        "entity_id": [
+         "media_player.echo_show_3f2a_media_player_2"
+        ],
+        "data": {
+         "volume_level": 0.3
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "holiday while music",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {
+    "media_player.echo_show_3f2a_media_player_2": "playing"
+   },
+   "turns": [
+    {
+     "text": "Switch holiday mode on",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "input_boolean.turn_on",
+        "entity_id": [
+         "input_boolean.holiday"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "talk, then command",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "We still need to get bread tomorrow",
+     "no_tool": true,
+     "silent": true
+    },
+    {
+     "text": "Turn on the light in the galley",
+     "any_of": [
+      [
+       [
+        "control",
+        {
+         "service": "light.turn_on",
+         "entity_id": [
+          "light.galley"
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "light.turn_on",
+         "area": "Galley"
+        }
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shutters stop",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Stop the downstairs shutters",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "cover.stop_cover",
+        "entity_id": [
+         "cover.downstairs_shutters"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mowbot home",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Send the mowbot back to its dock",
+     "calls": [
+      [
+       "control",
+       {
+        "service": "lawn_mower.dock",
+        "entity_id": [
+         "lawn_mower.yard_mowbot"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "entrance occupancy",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Studio",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Is anyone in the entrance hall?",
+     "calls": [
+      [
+       "get_state",
+       {
+        "entity_ids": [
+         "binary_sensor.mmwave_02_occupancy"
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "name": "radio station",
    "unavailable": [
     "binary_sensor.mmwave_01_occupancy",
@@ -1884,18 +2218,34 @@
    "turns": [
     {
      "text": "Play Radio Exe",
-     "calls": [
+     "any_of": [
       [
-       "control",
-       {
-        "service": "media_player.search_and_play",
-        "entity_id": [
-         "media_player.echo_show_3f2a_media_player_2"
-        ],
-        "data": {
-         "query": "Radio Exe"
+       [
+        "control",
+        {
+         "service": "media_player.search_and_play",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ],
+         "data": {
+          "query": "Radio Exe"
+         }
         }
-       }
+       ]
+      ],
+      [
+       [
+        "control",
+        {
+         "service": "media_player.search_and_play",
+         "entity_id": [
+          "media_player.echo_show_3f2a_media_player_2"
+         ],
+         "data": {
+          "query": "Exe"
+         }
+        }
+       ]
       ]
      ]
     }

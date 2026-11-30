@@ -126,7 +126,7 @@ NAME = {
     'valve.hama_outdoor_plug_02_relay': 'Riego por goteo Galería',
     'weather.millbrook': 'Millbrook',
 }
-WORDS = {'station': 'Radio Ourense', "offline": ["disponible", "responde"]}  # "no está disponible", "no responde"
+WORDS = {'station': 'Radio Ourense', 'station_short': 'Ourense', "offline": ["disponible", "responde"]}  # "no está disponible", "no responde"
 SAY = {
     'galley light': 'Enciende la luz de la cocineta',
     'master suite shutter': 'Baja la celosía de la alcoba principal',
@@ -174,5 +174,14 @@ SAY = {
     'vague status': '¿Cuál es el estado?',
     'echo stop': 'Para',
     'music off': 'Apaga la música',
+    'echo pause': 'Pausa',
+    'echo louder': 'Más alto',
+    'echo next': 'Siguiente canción',
+    'echo volume': 'Pon el volumen al 30 por ciento',
+    'holiday while music': 'Enciende el modo de veraneo',
+    'talk, then command': ['Mañana todavía tenemos que ir a la panadería', 'Enciende la luz de la cocineta'],
+    'shutters stop': 'Para las celosías de la planta baja',
+    'mowbot home': 'Manda el podacésped a su base',
+    'entrance occupancy': '¿Hay alguien en el zaguán?',
     'radio station': 'Pon Radio Ourense',
 }

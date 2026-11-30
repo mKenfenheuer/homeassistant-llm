@@ -126,7 +126,7 @@ NAME = {
     'valve.hama_outdoor_plug_02_relay': 'Gocciolatore Loggia',
     'weather.millbrook': 'Millbrook',
 }
-WORDS = {'station': 'Radio Marconi', "offline": ["raggiungibil", "rispond"]}  # "non è raggiungibile", "non risponde"
+WORDS = {'station': 'Radio Marconi', 'station_short': 'Marconi', "offline": ["raggiungibil", "rispond"]}  # "non è raggiungibile", "non risponde"
 SAY = {
     'galley light': "Accendi la luce dell'angolo cottura",
     'master suite shutter': 'Chiudi la tapparella della camera padronale',
@@ -174,5 +174,14 @@ SAY = {
     'vague status': 'Qual è lo stato?',
     'echo stop': 'Stop',
     'music off': 'Spegni la musica',
+    'echo pause': 'Pausa',
+    'echo louder': 'Più forte',
+    'echo next': 'Prossima canzone',
+    'echo volume': 'Metti il volume al 30 percento',
+    'holiday while music': 'Accendi la modalità ferie',
+    'talk, then command': ['Domani dobbiamo ancora passare dal fornaio', "Accendi la luce dell'angolo cottura"],
+    'shutters stop': 'Ferma le tapparelle del pianterreno',
+    'mowbot home': 'Rimanda il brucaerba alla base',
+    'entrance occupancy': "C'è qualcuno nel vestibolo?",
     'radio station': 'Metti Radio Marconi',
 }
