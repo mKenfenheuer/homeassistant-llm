@@ -145,6 +145,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
     async_add_entities([HaLlmAgentEntity(entry)])
 
 
+# argument keys that hold secrets (alarm_control_panel arm/disarm `code`):
+# never written to the log
+_SECRET_KEYS = {"code"}
+
+
+def _redact(value: Any) -> Any:
+    """`value` with every secret argument replaced by ***, for logging."""
+    if isinstance(value, dict):
+        return {k: "***" if k in _SECRET_KEYS else _redact(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact(v) for v in value]
+    return value
+
+
 class HaLlmAgentEntity(conversation.ConversationEntity,
                        conversation.AbstractConversationAgent):
     """Smart-home agent using a local llama.cpp server (one model per language)."""
@@ -861,7 +875,7 @@ class HaLlmAgentEntity(conversation.ConversationEntity,
                         result = await self._broadcast(args, user_input)
                     else:
                         result = S.dumps({"error": f"unknown tool {fn.get('name')}"})
-                    _LOGGER.debug("tool %s(%s) -> %s", fn.get("name"), args, result)
+                    _LOGGER.debug("tool %s(%s) -> %s", fn.get("name"), _redact(args), result)
                     turn.append({"role": "tool", "tool_call_id": call.get("id", ""),
                                  "content": result})
             else:
