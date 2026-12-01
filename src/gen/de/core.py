@@ -186,7 +186,12 @@ HUMIDITY_SPOTS = [("Serverschrank", "am Serverschrank"), ("Aquarium", "am Aquari
                   ("Gewächshaus", "im Gewächshaus"), ("Weinregal", "am Weinregal"),
                   ("Werkbank", "an der Werkbank"), ("Kleiderschrank", "im Kleiderschrank"),
                   ("Filamentbox", "in der Filamentbox"), ("Klavier", "am Klavier"),
-                  ("Bücherregal", "am Bücherregal"), ("Wickeltisch", "am Wickeltisch")]
+                  ("Bücherregal", "am Bücherregal"), ("Wickeltisch", "am Wickeltisch"),
+                  ("Netzwerkschrank", "am Netzwerkschrank"), ("Vitrine", "in der Vitrine"),
+                  ("Babybett", "am Babybett"), ("Gitarrenkoffer", "im Gitarrenkoffer"),
+                  ("Pflanzenregal", "am Pflanzenregal"), ("Brutkasten", "im Brutkasten"),
+                  ("Tresor", "im Tresor"), ("Holzlager", "am Holzlager"),
+                  ("Kellerregal", "am Kellerregal"), ("Schreibtisch", "am Schreibtisch")]
 BRAND_VACUUM = ["S8 MaxV Ultra", "Roborock S7", "Dreame L10s", "Roomba i7",
                 "Deebot X1", "Valetudo"]
 MOWERS = ["Automower", "Mählanie", "Rasenroboter", "Gardena Sileno", "Worx Landroid"]
@@ -1790,6 +1795,8 @@ SERVICE_CASES = [
     ("cover.stop_cover", i_cover), ("cover.set_cover_position", i_cover),
     ("media_player.turn_on", i_media), ("media_player.turn_off", i_media),
     ("media_player.volume_set", i_media),
+    # v22: "Dreh den Fernseher auf" switched the TV on
+    ("media_player.volume_up", i_media),
     ("vacuum.start", i_vacuum), ("vacuum.return_to_base", i_vacuum), ("vacuum.pause", i_vacuum),
     ("lawn_mower.dock", i_mower), ("lawn_mower.pause", i_mower),
     ("script.turn_on", i_scene),
@@ -2642,9 +2649,14 @@ NOISE_ASR = [
 def s_noise(h, loc):
     """Text that is not addressed to the assistant -> no tool, empty answer.
     Music of the voice device may be playing: it is not touched."""
-    users = NOISE_ASR if FORCE.get("noise") == "asr" else NOISE_TALK
+    kind = FORCE.get("noise")
+    if kind == "mix":
+        kind = R.choice(["asr", "talk"])
+    users = NOISE_ASR if kind == "asr" else NOISE_TALK
     sat = h.sat_player
-    if sat is not None and sat.state != "unavailable" and R.random() < 0.4:
+    # v22 stopped the music on "[Stille]": a case of its own with music playing
+    if sat is not None and sat.state != "unavailable" and \
+            (FORCE.get("playing") or R.random() < 0.4):
         title, artist = R.choice([("Yellow", "Coldplay"), ("Atemlos", "Helene Fischer"),
                                   ("Bohemian Rhapsody", "Queen")])
         sat.state = "playing"
@@ -3769,6 +3781,7 @@ def build_cases():
               ("noise:talk", s_noise, {"noise": "talk"}),
               ("noise:asr", s_noise, {"noise": "asr"}),
               ("noise:command", s_noise_command, {}),
+              ("noise:playing", s_noise, {"noise": "mix", "playing": True}),
               ("command:playing", s_command_playing, {}),
               ("spoken:command", s_spoken, {"spoken": "command"}),
               ("spoken:music", s_spoken, {"spoken": "music"}),

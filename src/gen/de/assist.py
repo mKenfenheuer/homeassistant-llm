@@ -715,6 +715,10 @@ def s_music_sat_control(h, loc):
     if R.random() < 0.5:
         add_speaker(h, loc if R.random() < 0.5 else None)
     svc, data, users, confs = R.choice(SAT_CONTROL)
+    if C.FORCE.get("sat_svc"):
+        # one case per service: in v22 "Mach die Musik aus" was one stop
+        # phrase among 18 in one of ten services and lost to media_player.turn_off
+        svc, data, users, confs = R.choice([x for x in SAT_CONTROL if x[0] == C.FORCE["sat_svc"]])
     if C.FORCE.get("sat_short"):
         # one or two words while music plays ("Stopp", "Lauter"): as short as
         # noise, but a command (v20 stayed silent on "Stopp")
@@ -1986,8 +1990,8 @@ def cases():
         ("music:error", s_music_error, {}),
         ("music:unclear_player", s_media_unclear, {}),
         ("music:satellite", s_music_sat, {}),
-        ("music:sat_control", s_music_sat_control, {}),
-        ("music:sat_control_2", s_music_sat_control, {}),
+        *[(f"music:sat:{svc.split('.')[1]}", s_music_sat_control, {"sat_svc": svc})
+          for svc in dict.fromkeys(x[0] for x in SAT_CONTROL)],
         ("music:sat_short", s_music_sat_control, {"sat_short": True}),
         ("music:library_list", s_library_list, {}), ("music:library_search", s_library_search, {}),
         ("music:library_play", s_library_play, {}),
@@ -2017,3 +2021,5 @@ def cases():
 
 
 C.CASE_HOOKS.append(cases)
+# v22 took "Spring eine Minute vor" for a timer
+C.SERVICE_CASES.append(("media_player.seek_relative", i_media_extra))
