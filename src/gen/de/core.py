@@ -191,7 +191,14 @@ HUMIDITY_SPOTS = [("Serverschrank", "am Serverschrank"), ("Aquarium", "am Aquari
                   ("Babybett", "am Babybett"), ("Gitarrenkoffer", "im Gitarrenkoffer"),
                   ("Pflanzenregal", "am Pflanzenregal"), ("Brutkasten", "im Brutkasten"),
                   ("Tresor", "im Tresor"), ("Holzlager", "am Holzlager"),
-                  ("Kellerregal", "am Kellerregal"), ("Schreibtisch", "am Schreibtisch")]
+                  ("Kellerregal", "am Kellerregal"), ("Schreibtisch", "am Schreibtisch"),
+                  ("Server", "am Server"), ("NAS", "am NAS"), ("Homelab", "im Homelab"),
+                  ("Schaltschrank", "am Schaltschrank"), ("Zählerschrank", "am Zählerschrank"),
+                  ("Bett", "am Bett"), ("Sofa", "am Sofa"), ("Fensterbank", "an der Fensterbank"),
+                  ("Kamin", "am Kamin"), ("Heizkessel", "am Heizkessel"),
+                  ("Kühlregal", "am Kühlregal"), ("Bonsai", "am Bonsai"),
+                  ("Orchideen", "bei den Orchideen"), ("Schuhschrank", "im Schuhschrank"),
+                  ("Bettkasten", "im Bettkasten"), ("Werkzeugschrank", "im Werkzeugschrank")]
 BRAND_VACUUM = ["S8 MaxV Ultra", "Roborock S7", "Dreame L10s", "Roomba i7",
                 "Deebot X1", "Valetudo"]
 MOWERS = ["Automower", "Mählanie", "Rasenroboter", "Gardena Sileno", "Worx Landroid"]
@@ -358,6 +365,17 @@ class House:
         e.voice = True
         return e
 
+    def add_spot_humidity(self, room):
+        spot, prep = R.choice(HUMIDITY_SPOTS)
+        if [e for e in self.ents if e.attrs.get("_spot") == prep]:
+            return None
+        return self.add("sensor", room, "Luftfeuchtigkeit", "f", ["humidity", spot.lower()],
+                        name=R.choice([f"{spot} Luftfeuchte", f"Luftfeuchtigkeit {spot}",
+                                       f"{spot} Humidity", f"{spot} Feuchte"]),
+                        state=str(R.randint(30, 75)),
+                        attrs={"device_class": "humidity", "unit_of_measurement": "%",
+                               "_spot": prep})
+
     def _populate(self, size: int):
         for room in self.rooms:
             outdoor = room in OUTDOOR
@@ -471,13 +489,7 @@ class House:
                                 "unit_of_measurement": "%"})
             if not outdoor and R.random() < 0.15:
                 # a sensor at a thing, not a room: asked for by that thing
-                spot, prep = R.choice(HUMIDITY_SPOTS)
-                self.add("sensor", room, "Luftfeuchtigkeit", "f", ["humidity", spot.lower()],
-                         name=R.choice([f"{spot} Luftfeuchte", f"Luftfeuchtigkeit {spot}",
-                                        f"{spot} Humidity"]),
-                         state=str(R.randint(30, 75)),
-                         attrs={"device_class": "humidity", "unit_of_measurement": "%",
-                                "_spot": prep})
+                self.add_spot_humidity(room)
             if not outdoor and R.random() < 0.2:
                 # presence radar per room ("Ist jemand im Bad?"); v20 read the windows
                 self.add("binary_sensor", room, "Anwesenheit", "f", ["presence"],
@@ -1937,6 +1949,16 @@ def s_question(h, loc):
         kinds += ["humidity"]
     if presence_sensors(h):
         kinds += ["presence"]
+    if FORCE.get("qkind") == "humidity_spot":
+        # v24 answered "Luftfeuchte am Rack" from the loggia: spot sensors
+        # were one humidity sensor among several in 15% of the houses
+        indoor = [r for r in h.rooms if r not in OUTDOOR]
+        if not indoor:
+            return None
+        if not [e for e in h.of("sensor") if e.attrs.get("_spot")]:
+            h.add_spot_humidity(R.choice(indoor))
+        if [e for e in h.of("sensor") if e.attrs.get("_spot")]:
+            kinds += ["humidity_spot"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") == "power"]:
         kinds += ["power"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") in ("moisture", "battery")]:
@@ -1996,8 +2018,9 @@ def s_question(h, loc):
             ans = R.choice([f"{cap(prep)} sind es {val} Grad.",
                             f"Die Temperatur {prep} liegt bei {val} Grad."])
         ids, must = [e], [val]
-    elif kind == "humidity":
-        e = R.choice([e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"])
+    elif kind in ("humidity", "humidity_spot"):
+        e = R.choice([e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"
+                      and (kind == "humidity" or e.attrs.get("_spot"))])
         prep = e.attrs.get("_spot") or (ROOM_BY_NAME[e.area][1] if e.area in ROOM_BY_NAME else "")
         if not e.attrs.get("_spot") and [x for x in h.of("sensor", e.area)
                                          if x.attrs.get("_spot")]:
@@ -3705,7 +3728,8 @@ def history_prefix(h, loc):
 
 QKINDS = ["temp", "outdoor", "forecast", "climate", "onoff", "which_lights", "which_covers", "windows",
           "door", "car", "lock",
-          "alarm", "media", "humidity", "power", "generic", "robot_battery", "presence"]
+          "alarm", "media", "humidity", "humidity_spot", "power", "generic", "robot_battery",
+          "presence"]
 
 
 # v21 stayed silent on clear requests that sounded like talk: "Du, ich will

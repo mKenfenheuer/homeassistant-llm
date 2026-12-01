@@ -696,7 +696,9 @@ SAT_CONTROL = [
       "Nicht so laut", "Dreh runter", "Ein bisschen leiser", "Noch leiser", "Lautstärke runter"],
      ["Leiser gestellt."]),
     ("media_player.volume_mute", {"is_volume_muted": True},
-     ["Ton aus", "Stumm", "Stummschalten", "Mach den Ton aus"], ["Der Ton ist aus."]),
+     ["Ton aus", "Stumm", "Stummschalten", "Mach den Ton aus", "Schalt den Ton stumm",
+      "Ton stumm", "Mach stumm", "Stummschalten bitte", "Kein Ton mehr", "Schalte stumm",
+      "Ton weg", "Ton abschalten"], ["Der Ton ist aus."]),
 ]
 
 
@@ -719,6 +721,8 @@ def s_music_sat_control(h, loc):
         # one case per service: in v22 "Mach die Musik aus" was one stop
         # phrase among 18 in one of ten services and lost to media_player.turn_off
         svc, data, users, confs = R.choice([x for x in SAT_CONTROL if x[0] == C.FORCE["sat_svc"]])
+    if C.FORCE.get("sat_phrases"):
+        users = C.FORCE["sat_phrases"]
     if C.FORCE.get("sat_short"):
         # one or two words while music plays ("Stopp", "Lauter"): as short as
         # noise, but a command (v20 stayed silent on "Stopp")
@@ -1993,6 +1997,16 @@ def cases():
         *[(f"music:sat:{svc.split('.')[1]}", s_music_sat_control, {"sat_svc": svc})
           for svc in dict.fromkeys(x[0] for x in SAT_CONTROL)],
         ("music:sat_short", s_music_sat_control, {"sat_short": True}),
+        # v24 muted on "Mach die Musik aus" (mute had 4 phrases, "Mach den Ton
+        # aus" among them) and stayed silent on "Schluss": the everyday ways of
+        # ending the music get a case of their own
+        ("music:sat:stop_core", s_music_sat_control,
+         {"sat_svc": "media_player.media_stop",
+          "sat_phrases": ["Mach die Musik aus", "Musik aus", "Schalt die Musik aus",
+                          "Mach mal die Musik aus", "Schalte die Musik aus", "Musik ausmachen",
+                          "Die Musik aus bitte", "Mach die Musik bitte aus", "Stopp",
+                          "Schluss", "Hör auf", "Aus", "Mach aus", "Ruhe", "Schluss jetzt",
+                          "Genug", "Stopp die Musik", "Musik stopp", "Ende", "Halt"]}),
         ("music:library_list", s_library_list, {}), ("music:library_search", s_library_search, {}),
         ("music:library_play", s_library_play, {}),
         ("music:library_favorites", lambda h, loc: s_library_play(h, loc, True), {}),
