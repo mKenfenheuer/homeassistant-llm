@@ -18,7 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 ap = argparse.ArgumentParser()
 ap.add_argument("lang")
 ap.add_argument("base_job")
-ap.add_argument("--lr", type=float, default=1e-4)
+# continuing from a trained model: 1e-4 never decayed (early stop after
+# 10-20% of the epoch on a noisy 100-row held-out set) -- v21..v23
+ap.add_argument("--lr", type=float, default=3e-5)
+ap.add_argument("--eval-steps", type=int, default=100)
+ap.add_argument("--patience", type=int, default=5)
 ap.add_argument("--project", default="prj_0199ca9ac16a")
 ap.add_argument("--studio", default="http://10.1.250.48")
 ap.add_argument("--version", default="v18")
@@ -82,7 +86,7 @@ run = {"kind": "finetune_llm", "name": "%s (from %s)" % (name, a.base_job), "pro
                   "format": {"mode": "auto", "use_model_template": True}, "train_on": "assistant",
                   "method": "lora", "quantization": "none", "dtype": "bfloat16", "max_seq_len": a.max_len,
                   "batch_size": 1, "grad_accum": 16, "epochs": 1, "learning_rate": a.lr,
-                  "eval_every": 20, "early_stop": True, "early_stop_patience": 10,
+                  "eval_every": a.eval_steps, "early_stop": True, "early_stop_patience": a.patience,
                   "gradient_checkpointing": True, "optim_8bit": False, "merge_after": True,
                   "seed": 18}}
 job = curl("-X", "POST", "-H", "content-type: application/json", "-d", json.dumps(run),

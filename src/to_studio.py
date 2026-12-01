@@ -6,7 +6,7 @@ schema on each row; train_sft.py adds the schema at load time from
 llm_schema.build_tools. So each row gets `tools`, and the rows train_sft.py
 drops for being longer than --max-len tokens are dropped here too (AI Studio
 would cut them, losing the answer at the end). The held-out file is every
---eval-every-th remaining eval row, the same 100 rows train_sft.py measures.
+--eval-every-th remaining eval row (default all 300).
 
 --check N renders N rows both ways -- train_sft.encode, and AI Studio's own
 code (common.conversation with the model's chat template, the same steps as
@@ -53,7 +53,7 @@ def main() -> None:
     ap.add_argument("--out", default=None)
     ap.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
     ap.add_argument("--max-len", type=int, default=6144)
-    ap.add_argument("--eval-every", type=int, default=3)
+    ap.add_argument("--eval-every", type=int, default=1)  # all 300: 100 rows were too noisy for early stopping
     ap.add_argument("--check", type=int, default=0)
     ap.add_argument("--studio", default=str(ROOT.parent / "ai-studio"))
     a = ap.parse_args()
