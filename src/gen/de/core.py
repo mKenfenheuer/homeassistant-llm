@@ -2604,7 +2604,7 @@ NOISE_TALK = [
     "Die Nachbarn feiern heute wieder", "Er hat gesagt, er ruft morgen an",
     "Der Film fängt um acht an, glaube ich", "Das ist mir egal, entscheide du",
     "Hast du gesehen, wie viel Schnee draußen liegt?", "Die Fenster müssten mal geputzt werden",
-    "Ich hätte gern noch einen Kaffee", "Das neue Sofa kommt erst im März",
+    "Das neue Sofa kommt erst im März",
     "Sie hat die Prüfung bestanden", "Was gibt es heute zum Abendessen?",
     "Der Fernseher bei Oma ist viel zu laut eingestellt", "Ich hab den Schlüssel im Auto liegen lassen",
     "Wir brauchen noch Geschenkpapier", "Das hat ewig gedauert beim Arzt",
@@ -3696,6 +3696,63 @@ QKINDS = ["temp", "outdoor", "forecast", "climate", "onoff", "which_lights", "wh
           "alarm", "media", "humidity", "power", "generic", "robot_battery", "presence"]
 
 
+# v21 stayed silent on clear requests that sounded like talk: "Du, ich will
+# den Sender Fritz hören", "Mir ist kalt im Gäste-WC, danke", "das Licht im
+# Dachgeschoss aus". Noise owns those surfaces (an address in front, no
+# punctuation, lower case, a statement); these cases give real commands,
+# music requests and questions the same surface, so only the content decides.
+SPOKEN_PREFIXES = ["Du, ", "Hör mal, ", "Ey, ", "Also, ", "Ach, ", "Weißt du was, ", "Hey, ",
+                   "Okay, ", "So, ", "Du ", "Ach ja, ", "Na, "]
+_SPOKEN_CASES = {}
+
+
+def spoken_surface(text: str) -> str:
+    """The user text with the surface noise sentences have (at least one change)."""
+    for _ in range(5):
+        out = text
+        if R.random() < 0.45:
+            out = R.choice(SPOKEN_PREFIXES) + (out[0].lower() + out[1:]
+                                                if not out[1:2].isupper() else out)
+        words = out.split(" ")
+        if R.random() < 0.2 and len(words) > 2:
+            i = R.randrange(1, min(4, len(words)))
+            out = " ".join(words[:i] + [R.choice(["äh", "ähm", "hm"])] + words[i:])
+        if R.random() < 0.15 and not out.rstrip().endswith("?"):
+            out = out.rstrip(".!") + R.choice([", danke", " danke", ", danke dir", " bitte"])
+        r = R.random()
+        if r < 0.35:
+            out = out.rstrip("?.!")
+        elif r < 0.55:
+            out = out.rstrip("?.!").lower()
+        if out != text:
+            return out
+    return text
+
+
+def s_spoken(h, loc):
+    """A command, music request or question of another case, said the way
+    noise is said; the gold stays that of the inner case."""
+    kind = FORCE["spoken"]
+    if kind not in _SPOKEN_CASES:
+        _SPOKEN_CASES[kind] = [c for c in build_cases()
+                               if (c[0].startswith(kind + ":") or
+                                   (kind == "command" and c[0] == "relative_climate"))
+                               and c[1] is not s_spoken]
+    name, fn, force = R.choice(_SPOKEN_CASES[kind])
+    FORCE.clear()
+    FORCE.update(force)
+    out = fn(h, loc)
+    if not out:
+        return None
+    msgs, meta = out
+    if not (meta.get("gold_last", meta.get("gold"))):
+        return None
+    last = max(i for i, m in enumerate(msgs) if m["role"] == "user")
+    msgs[last] = {**msgs[last], "content": spoken_surface(msgs[last]["content"])}
+    meta["inner_case"] = name
+    return msgs, meta
+
+
 def build_cases():
     """Every case gets the same share of the dataset, rare ones included:
     one case per command intent, per question kind, per error/unknown
@@ -3713,6 +3770,9 @@ def build_cases():
               ("noise:asr", s_noise, {"noise": "asr"}),
               ("noise:command", s_noise_command, {}),
               ("command:playing", s_command_playing, {}),
+              ("spoken:command", s_spoken, {"spoken": "command"}),
+              ("spoken:music", s_spoken, {"spoken": "music"}),
+              ("spoken:question", s_spoken, {"spoken": "question"}),
               ("unclear:fragment", s_unclear, {"unclear": "fragment"}),
               ("unclear:word", s_unclear, {"unclear": "word"}),
               ("unclear:vague", s_unclear, {"unclear": "vague"}),
@@ -3797,7 +3857,8 @@ def make_sample(case):
         VERBOSITY = R.choices([v for v, _ in VERBOSITY_WEIGHTS],
                               [w for _, w in VERBOSITY_WEIGHTS])[0]
         size = R.choice([R.randint(8, 18), R.randint(18, 35), R.randint(25, 45),
-                         R.randint(35, 60), R.randint(60, 110)])
+                         R.randint(35, 60), R.randint(60, 110),
+                         R.randint(90, 160)])
         h = House(size)
         loc = R.choice(h.rooms) if R.random() < 0.25 else None
         h.pick_sat_player(loc)

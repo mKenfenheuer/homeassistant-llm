@@ -22,6 +22,7 @@ ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--project", default="prj_0199ca9ac16a")
 ap.add_argument("--studio", default="http://10.1.250.48")
 ap.add_argument("--version", default="v18")
+ap.add_argument("--max-len", type=int, default=6144)  # same as src/to_studio.py
 a = ap.parse_args()
 d = ROOT / "data" / a.lang / "studio"
 # The key goes to curl as a header file, never on the command line: a failed
@@ -79,7 +80,7 @@ run = {"kind": "finetune_llm", "name": "%s (from %s)" % (name, a.base_job), "pro
        "config": {"base_model_job": a.base_job, "studio_dataset": ds["id"],
                   "dataset_split": "train", "dataset_eval_split": "validation",
                   "format": {"mode": "auto", "use_model_template": True}, "train_on": "assistant",
-                  "method": "lora", "quantization": "none", "dtype": "bfloat16", "max_seq_len": 4096,
+                  "method": "lora", "quantization": "none", "dtype": "bfloat16", "max_seq_len": a.max_len,
                   "batch_size": 1, "grad_accum": 16, "epochs": 1, "learning_rate": a.lr,
                   "eval_every": 20, "early_stop": True, "early_stop_patience": 10,
                   "gradient_checkpointing": True, "optim_8bit": False, "merge_after": True,

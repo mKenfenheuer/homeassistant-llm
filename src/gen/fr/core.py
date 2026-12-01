@@ -3928,7 +3928,8 @@ def make_sample(case):
         VERBOSITY = R.choices([v for v, _ in VERBOSITY_WEIGHTS],
                               [w for _, w in VERBOSITY_WEIGHTS])[0]
         size = R.choice([R.randint(8, 18), R.randint(18, 35), R.randint(25, 45),
-                         R.randint(35, 60), R.randint(60, 110)])
+                         R.randint(35, 60), R.randint(60, 110),
+                         R.randint(90, 160)])
         h = House(size)
         loc = R.choice(h.rooms) if R.random() < 0.25 else None
         h.pick_sat_player(loc)

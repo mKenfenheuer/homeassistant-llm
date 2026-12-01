@@ -43,7 +43,7 @@ DEFAULTS = dict(
     eval_data="data/{lang}/eval.jsonl",
     out="output/{lang}/lora",
     merged="output/{lang}/merged",
-    epochs=2, batch=1, accum=16, lr=2e-4, max_len=4096,
+    epochs=2, batch=1, accum=16, lr=2e-4, max_len=6144,
 )
 
 

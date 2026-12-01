@@ -52,7 +52,7 @@ def main() -> None:
     ap.add_argument("--lang", default="en")
     ap.add_argument("--out", default=None)
     ap.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
-    ap.add_argument("--max-len", type=int, default=4096)
+    ap.add_argument("--max-len", type=int, default=6144)
     ap.add_argument("--eval-every", type=int, default=3)
     ap.add_argument("--check", type=int, default=0)
     ap.add_argument("--studio", default=str(ROOT.parent / "ai-studio"))

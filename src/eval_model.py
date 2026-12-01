@@ -14,7 +14,7 @@ and sent with the shared tool schema. Checks:
   - timer: same action, duration and name; get_time; broadcast with a message;
     music_library: same player, media_type and search
 
-Usage: python src/eval_model.py http://127.0.0.1:8080 [data/de/eval.jsonl] [N] [--lang de]
+Usage: python src/eval_model.py http://127.0.0.1:8080 [data/de/eval.jsonl] [N] [--lang de] [--fails OUT.jsonl]
 """
 
 from __future__ import annotations
@@ -35,6 +35,11 @@ LANG = "de"
 if "--lang" in ARGS:
     i = ARGS.index("--lang")
     LANG = ARGS[i + 1]
+    del ARGS[i:i + 2]
+FAILS_OUT = None
+if "--fails" in ARGS:  # write every failure (with its case) as JSON lines
+    i = ARGS.index("--fails")
+    FAILS_OUT = ARGS[i + 1]
     del ARGS[i:i + 2]
 URL = ARGS[0].rstrip("/") if ARGS else "http://127.0.0.1:8080"
 DATA = ARGS[1] if len(ARGS) > 1 else f"data/{LANG}/eval.jsonl"
@@ -181,7 +186,7 @@ def main():
         stats[cat][1] += 1
         if not ok:
             fails.append((cat, prompt[-1]["content"], gold, name, args,
-                          (msg.get("content") or "")[:120]))
+                          (msg.get("content") or "")[:120], meta.get("case")))
         # grounded answer check for questions
         if cat == "question" and ok and meta.get("answer_contains"):
             answer = chat(msgs[:last_user + 3])["content"] or ""
@@ -190,7 +195,7 @@ def main():
             answer_stats[1] += 1
             if not hit:
                 fails.append(("answer", msgs[last_user]["content"], meta["answer_contains"],
-                              None, None, answer[:160]))
+                              None, None, answer[:160], meta.get("case")))
     dt = time.time() - t0
     total = sum(v[0] for v in stats.values()), sum(v[1] for v in stats.values())
     print(f"\n== {URL}  {len(rows)} samples, {dt:.0f}s ({dt / len(rows):.2f}s/sample)")
@@ -200,6 +205,10 @@ def main():
     if answer_stats[1]:
         print(f"  {'ANSWERS':10s} {answer_stats[0]:4d}/{answer_stats[1]:<4d} "
               f"{100 * answer_stats[0] / answer_stats[1]:5.1f}%")
+    if FAILS_OUT:
+        with open(FAILS_OUT, "w", encoding="utf-8") as f:
+            for x in fails:
+                f.write(json.dumps(x, ensure_ascii=False) + "\n")
     print("\nfirst failures:")
     for f in fails[:15]:
         print("  ", json.dumps(f, ensure_ascii=False)[:400])
