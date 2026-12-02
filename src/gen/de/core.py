@@ -396,6 +396,58 @@ class House:
                         name=name, state=st,
                         attrs={"current_position": 100 if st == "open" else 0})
 
+    def add_weather_station(self):
+        """One weather station, two humidity sensors with a shared id prefix:
+        sensor.gw2000a_humidity outside, sensor.gw2000a_indoor_humidity at a
+        spot inside. v25/v26 answered "Luftfeuchte am Rack" (Rack Luftfeuchte,
+        gw2000a_indoor_humidity) with the shorter id of the loggia sensor."""
+        dev = R.choice(["gw2000a", "gw1100a", "gw2000b", "ws3900", "hp2560", "wh2650",
+                        "ecowitt", "netatmo", "ws90", "gw3000"])
+        if any(e.eid.startswith(f"sensor.{dev}_") for e in self.ents):
+            return None
+        indoor = [r for r in self.rooms if r not in OUTDOOR]
+        if not indoor:
+            return None
+        outdoor = [r for r in self.rooms if r in OUTDOOR]
+        if outdoor and R.random() < 0.7:
+            oroom = R.choice(outdoor)
+            oname, oprep = oroom, ROOM_BY_NAME[oroom][1]
+        else:
+            oroom = None
+            oname, oprep = R.choice([("Außen", "draußen"), ("Draußen", "draußen"),
+                                     ("Wetterstation", "an der Wetterstation"),
+                                     ("Garten", "im Garten"), ("Dach", "auf dem Dach")])
+        iroom = R.choice(indoor)
+        spot, iprep = R.choice(HUMIDITY_SPOTS + [(iroom, ROOM_BY_NAME[iroom][1])] * 4)
+        if spot == iroom and [x for x in self.of("sensor", iroom)
+                              if x.attrs.get("device_class") == "humidity"]:
+            return None       # two humidity sensors would answer "im Wohnzimmer"
+        if [e for e in self.ents if e.attrs.get("_spot") in (oprep, iprep)] or \
+                {f"{oname} Luftfeuchte", f"{spot} Luftfeuchte"} & self.used_names:
+            return None
+        made = []
+        for eid, room, name, prep, kind, val in (
+                (f"{dev}_humidity", oroom, f"{oname} Luftfeuchte", oprep, "humidity",
+                 R.randint(40, 98)),
+                (f"{dev}_indoor_humidity", iroom, f"{spot} Luftfeuchte", iprep, "humidity",
+                 R.randint(30, 70)),
+                (f"{dev}_outdoor_temperature", oroom, f"{oname} Temperatur", None,
+                 "temperature", round(R.uniform(-5, 30), 1)),
+                (f"{dev}_indoor_temperature", iroom, f"{spot} Temperatur", None,
+                 "temperature", round(R.uniform(17, 30), 1))):
+            unit = "%" if kind == "humidity" else "°C"
+            e = Ent(f"sensor.{eid}", name, room, "sensor",
+                    "Luftfeuchtigkeit" if kind == "humidity" else "Temperatur", "f", str(val),
+                    {"device_class": kind, "unit_of_measurement": unit,
+                     **({"_spot": prep, "_station": True} if prep else {})})
+            if kind == "temperature" and R.random() < 0.5:
+                continue
+            self.used_ids.add(e.eid)
+            self.used_names.add(name)
+            self.ents.append(e)
+            made.append(e)
+        return made
+
     def _populate(self, size: int):
         for room in self.rooms:
             outdoor = room in OUTDOOR
@@ -762,6 +814,8 @@ class House:
             self.add("cover", None, "__group__", "pl", ["alle_rolladen", "all_covers"],
                      name=R.choice(["Alle Rolladen", "Alle Rollläden", "Rollos Haus"]),
                      state=R.choice(["open", "closed"]))
+        if R.random() < 0.1:
+            self.add_weather_station()
         # room groups of covers next to their members
         for room in self.rooms:
             if R.random() < 0.15:
@@ -2003,6 +2057,8 @@ def s_question(h, loc):
         # spot sensors and room sensors named the same way, only the name tells
         for _ in range(R.choice([0, 1, 1, 2])):
             h.add_spot_humidity(R.choice(indoor))
+        if R.random() < 0.7:
+            h.add_weather_station()
         for room in R.sample(h.rooms, min(len(h.rooms), R.choice([1, 1, 2]))):
             if [x for x in h.of("sensor", room) if x.attrs.get("device_class") == "humidity"]:
                 continue
@@ -2074,8 +2130,15 @@ def s_question(h, loc):
                             f"Die Temperatur {prep} liegt bei {val} Grad."])
         ids, must = [e], [val]
     elif kind in ("humidity", "humidity_spot"):
-        e = R.choice([e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"
-                      and (kind == "humidity" or e.attrs.get("_spot"))])
+        cands = [e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"
+                 and (kind == "humidity" or e.attrs.get("_spot"))]
+        station = [e for e in cands if e.attrs.get("_station")]
+        if station and kind == "humidity_spot" and R.random() < 0.7:
+            # mostly the indoor sensor: its id only extends the outdoor one
+            inner = [x for x in station if "_indoor_" in x.eid]
+            e = R.choice(inner if inner and R.random() < 0.7 else station)
+        else:
+            e = R.choice(cands)
         prep = e.attrs.get("_spot") or (ROOM_BY_NAME[e.area][1] if e.area in ROOM_BY_NAME else "")
         if not e.attrs.get("_spot") and [x for x in h.of("sensor", e.area)
                                          if x.attrs.get("_spot")]:
