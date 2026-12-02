@@ -20,6 +20,7 @@ Usage: python src/gen_dataset.py --lang de OUT.jsonl N [SEED]
 from __future__ import annotations
 
 import json
+import re
 import random
 import string
 import sys
@@ -199,6 +200,54 @@ HUMIDITY_SPOTS = [("Serverschrank", "am Serverschrank"), ("Aquarium", "am Aquari
                   ("Kühlregal", "am Kühlregal"), ("Bonsai", "am Bonsai"),
                   ("Orchideen", "bei den Orchideen"), ("Schuhschrank", "im Schuhschrank"),
                   ("Bettkasten", "im Bettkasten"), ("Werkzeugschrank", "im Werkzeugschrank")]
+# v27 still read "Luftfeuchte am Rack" from another sensor: it knew the ~40
+# spot words above by heart but did not match an unknown one to its name.
+# Many more words, short loanwords among them, and made-up words that can
+# only be matched by copying ("Rack" itself stays out as a test).
+SPOT_WORDS_M = ["Schrank", "Keller", "Speicher", "Tresen", "Kühlschrank", "Weinkühlschrank",
+                "Drucker", "3D-Drucker", "Router", "Switch", "Pi", "Raspberry", "Server 2",
+                "Lab", "Tank", "Silo", "Pool", "Teich", "Schuppen", "Wintergarten", "Dachstuhl",
+                "Hängeschrank", "Spind", "Koffer", "Container", "Bunker", "Stall", "Hühnerstall",
+                "Kaninchenstall", "Käfig", "Pizzaofen", "Grill", "Smoker", "Schreibtisch 2",
+                "Getränkeschrank", "Medizinschrank", "Archivschrank", "Aktenschrank", "Plattenspieler",
+                "Flügel", "Kontrabass", "Hochbeet", "Frühbeet", "Kräuterbeet", "Dörrautomat",
+                "Lagerraum", "Gefrierschrank", "Fermenter", "Gärschrank", "Reifeschrank",
+                "Brotkasten", "Hamsterkäfig", "Vogelkäfig", "Vorratsschrank", "Wäscheständer",
+                "Desk", "Stack", "Cluster", "Mini-PC", "NUC", "Rechner", "PC", "Tower", "Modem"]
+SPOT_WORDS_F = ["Box", "Kiste", "Truhe", "Kammer", "Garage", "Hütte", "Laube", "Werkstatt",
+                "Vitrine 2", "Kommode", "Anrichte", "Speisekammer", "Abstellkammer", "Sauna",
+                "Dunkelkammer", "Zisterne", "Tonne", "Regentonne", "Kühlbox", "Gefriertruhe",
+                "Zigarrenkiste", "Weinkiste", "Wurmkiste", "Schublade", "Hängematte", "Orgel",
+                "Harfe", "Gitarre", "Geige", "Bibliothek", "Theke", "Bar", "Konsole",
+                "Lüftungsanlage", "Wärmepumpe", "Batterie", "Hausbatterie", "Solaranlage"]
+SPOT_WORDS_N = ["Regal", "Terrarium 2", "Fass", "Weinfass", "Lager", "Depot", "Labor",
+                "Studio", "Atelier", "Gästebett", "Hochbett", "Kinderbett", "Sideboard",
+                "Gewürzregal", "Schuhregal", "Holzregal", "Paludarium", "Vivarium", "Insektarium",
+                "Formicarium", "Klavier 2", "Schlagzeug", "Cello", "Mischpult", "Notebook",
+                "Patchpanel", "Serverregal", "Gartenhaus", "Baumhaus", "Spielhaus", "Zelt"]
+PSEUDO_SYL = ["ka", "lo", "ri", "tra", "ben", "mo", "zu", "fel", "dor", "ix", "an", "vo",
+              "ske", "plu", "ger", "nim", "ta", "ro", "wen", "sa", "bri", "kon", "el", "us"]
+
+
+def spot_word():
+    """(word, prepositional phrase) for a spot sensor: a known spot, a new
+    word or a made-up one ("Kalotra", "am Kalotra")."""
+    r = R.random()
+    if r < 0.35:
+        return R.choice(HUMIDITY_SPOTS)
+    if r < 0.7:
+        g = R.choice("mmfn")
+        w = R.choice({"m": SPOT_WORDS_M, "f": SPOT_WORDS_F, "n": SPOT_WORDS_N}[g])
+    else:
+        g = R.choice("mn")
+        w = "".join(R.choice(PSEUDO_SYL) for _ in range(R.choice([2, 2, 3]))).capitalize()
+        if R.random() < 0.25:
+            w = w.upper()[:R.choice([2, 3, 4])]
+    if g == "f":
+        return w, R.choice([f"in der {w}", f"an der {w}", f"bei der {w}"])
+    return w, R.choice([f"am {w}", f"am {w}", f"im {w}", f"beim {w}"])
+
+
 BRAND_VACUUM = ["S8 MaxV Ultra", "Roborock S7", "Dreame L10s", "Roomba i7",
                 "Deebot X1", "Valetudo"]
 MOWERS = ["Automower", "Mählanie", "Rasenroboter", "Gardena Sileno", "Worx Landroid"]
@@ -366,10 +415,12 @@ class House:
         return e
 
     def add_spot_humidity(self, room):
-        spot, prep = R.choice(HUMIDITY_SPOTS)
+        spot, prep = spot_word()
         if [e for e in self.ents if e.attrs.get("_spot") == prep]:
             return None
-        return self.add("sensor", room, "Luftfeuchtigkeit", "f", ["humidity", spot.lower()],
+        slug = re.sub(r"[^a-z0-9]+", "_", spot.lower().replace("ä", "ae").replace("ö", "oe")
+                      .replace("ü", "ue").replace("ß", "ss")).strip("_")
+        return self.add("sensor", room, "Luftfeuchtigkeit", "f", ["humidity", slug],
                         name=R.choice([f"{spot} Luftfeuchte", f"Luftfeuchtigkeit {spot}",
                                        f"{spot} Humidity", f"{spot} Feuchte"]),
                         state=str(R.randint(30, 75)),
@@ -418,7 +469,7 @@ class House:
                                      ("Wetterstation", "an der Wetterstation"),
                                      ("Garten", "im Garten"), ("Dach", "auf dem Dach")])
         iroom = R.choice(indoor)
-        spot, iprep = R.choice(HUMIDITY_SPOTS + [(iroom, ROOM_BY_NAME[iroom][1])] * 4)
+        spot, iprep = spot_word() if R.random() < 0.8 else (iroom, ROOM_BY_NAME[iroom][1])
         if spot == iroom and [x for x in self.of("sensor", iroom)
                               if x.attrs.get("device_class") == "humidity"]:
             return None       # two humidity sensors would answer "im Wohnzimmer"
