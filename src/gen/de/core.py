@@ -376,6 +376,26 @@ class House:
                         attrs={"device_class": "humidity", "unit_of_measurement": "%",
                                "_spot": prep})
 
+    def add_room_group(self, room):
+        """A group of a room's covers ("Rollläden Wohnzimmer", "Rollos Wohn-
+        und Esszimmer") next to its members, as many installs have it."""
+        if self.room_group("cover", room) or len(self.of("cover", room, plain=True)) < 2:
+            return None
+        word = R.choice(["Rollläden", "Rollos", "Rolladen", "Jalousien"])
+        names = [f"{word} {room}", f"{room} {word}", f"Alle {word} {room}"]
+        if room.endswith("zimmer"):
+            others = [r for r in TWO_COVER_ROOMS if r.endswith("zimmer") and r != room]
+            if others:
+                names.append(f"{word} {room[:-6]}- und {R.choice(others)}")
+        name = R.choice(names)
+        if name in self.used_names:
+            return None
+        st = R.choice(["open", "closed"])
+        return self.add("cover", room, "__roomgroup__", "pl",
+                        [R.choice(["rolladen", "rollos", "jalousien"]), "covers"],
+                        name=name, state=st,
+                        attrs={"current_position": 100 if st == "open" else 0})
+
     def _populate(self, size: int):
         for room in self.rooms:
             outdoor = room in OUTDOOR
@@ -742,6 +762,10 @@ class House:
             self.add("cover", None, "__group__", "pl", ["alle_rolladen", "all_covers"],
                      name=R.choice(["Alle Rolladen", "Alle Rollläden", "Rollos Haus"]),
                      state=R.choice(["open", "closed"]))
+        # room groups of covers next to their members
+        for room in self.rooms:
+            if R.random() < 0.15:
+                self.add_room_group(room)
         # floor groups: "Rollläden EG", "Licht Obergeschoss"; "die Rollläden im
         # Erdgeschoss" names the group, there is no area "Erdgeschoss"
         if R.random() < 0.35:
@@ -831,9 +855,13 @@ class House:
         """Entities of a domain (never group entities). plain=True also drops
         covers that are not window covers (awning, garage door)."""
         return [e for e in self.ents if e.domain == domain
-                and e.label != "__group__"
+                and e.label not in ("__group__", "__roomgroup__")
                 and not (plain and e.label in NO_GROUP_COVERS)
                 and (room == "*" or e.area == room)]
+
+    def room_group(self, domain, room):
+        return next((e for e in self.ents if e.domain == domain and e.area == room
+                     and e.label == "__roomgroup__"), None)
 
     def group(self, domain):
         return next((e for e in self.ents if e.domain == domain
@@ -1089,11 +1117,25 @@ def pick_target(h: House, domain, location=None, group_ok=True):
     ents = h.of(domain, plain=plain)
     if not ents:
         return None
+    if FORCE.get("room_group") and domain == "cover":
+        # v25 sent "die Rollläden im Wohnzimmer" to the room group and its
+        # members at once: a room group replaces the members
+        rooms = [r for r in h.rooms if h.room_group(domain, r)] or \
+            [r for r in h.rooms if len(h.of(domain, r, plain=True)) >= 2]
+        if not rooms:
+            return None
+        room = location if location in rooms and R.random() < 0.4 else R.choice(rooms)
+        grp = h.room_group(domain, room) or h.add_room_group(room)
+        if grp is None:
+            return None
+        return ref_room_group(domain, room, [grp], location)
     if group_ok and domain in GROUP and R.random() < 0.35:
         rooms = [r for r in h.rooms if h.of(domain, r, plain=plain)]
         if rooms:
             room = location if location in rooms and R.random() < 0.6 else R.choice(rooms)
-            return ref_room_group(domain, room, h.of(domain, room, plain=plain), location)
+            grp = h.room_group(domain, room)
+            return ref_room_group(domain, room, [grp] if grp else h.of(domain, room, plain=plain),
+                                  location)
     return ref_single(h, R.choice(ents))
 
 
@@ -1957,6 +1999,19 @@ def s_question(h, loc):
             return None
         if not [e for e in h.of("sensor") if e.attrs.get("_spot")]:
             h.add_spot_humidity(R.choice(indoor))
+        # v25 still took "Luftfeuchte am Rack" from "Loggia Luftfeuchte": more
+        # spot sensors and room sensors named the same way, only the name tells
+        for _ in range(R.choice([0, 1, 1, 2])):
+            h.add_spot_humidity(R.choice(indoor))
+        for room in R.sample(h.rooms, min(len(h.rooms), R.choice([1, 1, 2]))):
+            if [x for x in h.of("sensor", room) if x.attrs.get("device_class") == "humidity"]:
+                continue
+            name = R.choice([f"{room} Luftfeuchte", f"Luftfeuchtigkeit {room}",
+                             f"{room} Humidity", f"{room} Feuchte"])
+            if name not in h.used_names:
+                h.add("sensor", room, "Luftfeuchtigkeit", "f", ["humidity", "luftfeuchte"],
+                      name=name, state=str(R.randint(30, 95)),
+                      attrs={"device_class": "humidity", "unit_of_measurement": "%"})
         if [e for e in h.of("sensor") if e.attrs.get("_spot")]:
             kinds += ["humidity_spot"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") == "power"]:
@@ -3796,6 +3851,7 @@ def build_cases():
     cases = [(f"command:{fn.__name__}", s_command, {"intent": fn}) for fn, _ in COMMANDS]
     cases += [(f"command:svc:{svc}", s_command, {"svc": svc, "svc_intent": fn})
               for svc, fn in SERVICE_CASES]
+    cases += [("command:cover_room_group", s_command, {"intent": i_cover, "room_group": True})]
     cases += [(f"question:{k}", s_question, {"qkind": k}) for k in QKINDS]
     cases += [("compound", s_compound, {}), ("compound:question", s_compound_question, {}),
               ("relative_climate", s_relative_climate, {}),
@@ -3914,7 +3970,7 @@ def make_sample(case):
             meta["location"] = loc
             meta["case"] = name
             meta["verbosity"] = VERBOSITY
-            meta["groups"] = [e.eid for e in h.ents if e.label == "__group__"]
+            meta["groups"] = [e.eid for e in h.ents if e.label in ("__group__", "__roomgroup__")]
             return {"locale": LANG, "messages": msgs, "meta": meta}
     return None
 
