@@ -82,9 +82,42 @@ ROOMS = [
     ("Hauswirtschaftsraum", "im Hauswirtschaftsraum", "HWR", ["hwr", "utility_room"]),
     ("Werkstatt", "in der Werkstatt", "Werkstatt", ["werkstatt", "workshop"]),
     ("Carport", "im Carport", "Carport", ["carport"]),
+    # v29 lost "Luftfeuchte am Rack" when the sensor sat in an area it never saw
+    # ("Kammer"): less common area names, none of the acceptance house's
+    ("Diele", "in der Diele", "Dielen", ["diele", "hall"]),
+    ("Wohnküche", "in der Wohnküche", "Wohnküchen", ["wohnkueche", "kitchen_living"]),
+    ("Salon", "im Salon", "Salon", ["salon", "parlour"]),
+    ("Bügelzimmer", "im Bügelzimmer", "Bügelzimmer", ["buegelzimmer", "ironing_room"]),
+    ("Hobbyraum", "im Hobbyraum", "Hobbyraum", ["hobbyraum", "hobby_room"]),
+    ("Musikzimmer", "im Musikzimmer", "Musikzimmer", ["musikzimmer", "music_room"]),
+    ("Spielzimmer", "im Spielzimmer", "Spielzimmer", ["spielzimmer", "playroom"]),
+    ("Fitnessraum", "im Fitnessraum", "Fitnessraum", ["fitnessraum", "gym"]),
+    ("Partykeller", "im Partykeller", "Partykeller", ["partykeller", "party_room"]),
+    ("Vorratsraum", "im Vorratsraum", "Vorratsraum", ["vorratsraum", "pantry"]),
+    ("Nähzimmer", "im Nähzimmer", "Nähzimmer", ["naehzimmer", "sewing_room"]),
+    ("Lesezimmer", "im Lesezimmer", "Lesezimmer", ["lesezimmer", "reading_room"]),
+    ("Gästebad", "im Gästebad", "Gästebad", ["gaestebad", "guest_bath"]),
+    ("Serverraum", "im Serverraum", "Serverraum", ["serverraum", "server_room"]),
+    ("Jugendzimmer", "im Jugendzimmer", "Jugendzimmer", ["jugendzimmer", "teen_room"]),
+    ("Babyzimmer", "im Babyzimmer", "Babyzimmer", ["babyzimmer", "nursery"]),
+    ("Galerie", "auf der Galerie", "Galerie", ["galerie", "gallery"]),
+    ("Empore", "auf der Empore", "Empore", ["empore", "loft"]),
+    ("Kellerflur", "im Kellerflur", "Kellerflur", ["kellerflur", "basement_hall"]),
+    ("Saunabereich", "im Saunabereich", "Sauna", ["sauna", "sauna_area"]),
+    ("Gartenzimmer", "im Gartenzimmer", "Gartenzimmer", ["gartenzimmer", "garden_room"]),
+    ("Lenas Zimmer", "in Lenas Zimmer", "", ["lena", "lenas_zimmer"]),
+    ("Zimmer Paul", "im Zimmer von Paul", "", ["paul", "zimmer_paul"]),
+    ("Mias Zimmer", "in Mias Zimmer", "", ["mia", "mias_zimmer"]),
+    ("Studio", "im Studio", "Studio", ["studio"]),
+    ("Hof", "im Hof", "Hof", ["hof", "yard"]),
+    ("Innenhof", "im Innenhof", "Innenhof", ["innenhof", "courtyard"]),
+    ("Dachterrasse", "auf der Dachterrasse", "Dachterrassen", ["dachterrasse", "roof_terrace"]),
+    ("Hinterhof", "im Hinterhof", "Hinterhof", ["hinterhof", "backyard"]),
 ]
+N_BASE_ROOMS = 30
 ROOM_BY_NAME = {r[0]: r for r in ROOMS}
-OUTDOOR = ("Garten", "Terrasse", "Balkon", "Außenbereich", "Einfahrt", "Carport")
+OUTDOOR = ("Garten", "Terrasse", "Balkon", "Außenbereich", "Einfahrt", "Carport",
+           "Hof", "Innenhof", "Dachterrasse", "Hinterhof")
 UTILITY = ("Abstellraum", "Heizungsraum", "Waschraum", "Hauswirtschaftsraum",
            "Werkstatt", "Keller", "Dachboden", "Garage", "Waschküche")
 INDOOR = [r[0] for r in ROOMS if r[0] not in OUTDOOR + ("Garage",)]
@@ -204,24 +237,20 @@ HUMIDITY_SPOTS = [("Serverschrank", "am Serverschrank"), ("Aquarium", "am Aquari
 # spot words above by heart but did not match an unknown one to its name.
 # Many more words, short loanwords among them, and made-up words that can
 # only be matched by copying ("Rack" itself stays out as a test).
-SPOT_WORDS_M = ["Schrank", "Keller", "Speicher", "Tresen", "Kühlschrank", "Weinkühlschrank",
+SPOT_WORDS_M = ["Schrank", "Tresen", "Kühlschrank", "Weinkühlschrank",
                 "Drucker", "3D-Drucker", "Router", "Switch", "Pi", "Raspberry", "Server 2",
-                "Lab", "Tank", "Silo", "Pool", "Teich", "Schuppen", "Wintergarten", "Dachstuhl",
-                "Hängeschrank", "Spind", "Koffer", "Container", "Bunker", "Stall", "Hühnerstall",
+                "Tank", "Silo", "Pool", "Teich", "Hängeschrank", "Spind", "Koffer", "Container", "Bunker", "Stall", "Hühnerstall",
                 "Kaninchenstall", "Käfig", "Pizzaofen", "Grill", "Smoker", "Schreibtisch 2",
                 "Getränkeschrank", "Medizinschrank", "Archivschrank", "Aktenschrank", "Plattenspieler",
                 "Flügel", "Kontrabass", "Hochbeet", "Frühbeet", "Kräuterbeet", "Dörrautomat",
-                "Lagerraum", "Gefrierschrank", "Fermenter", "Gärschrank", "Reifeschrank",
+                "Gefrierschrank", "Fermenter", "Gärschrank", "Reifeschrank",
                 "Brotkasten", "Hamsterkäfig", "Vogelkäfig", "Vorratsschrank", "Wäscheständer",
                 "Desk", "Stack", "Cluster", "Mini-PC", "NUC", "Rechner", "PC", "Tower", "Modem"]
-SPOT_WORDS_F = ["Box", "Kiste", "Truhe", "Kammer", "Garage", "Hütte", "Laube", "Werkstatt",
-                "Vitrine 2", "Kommode", "Anrichte", "Speisekammer", "Abstellkammer", "Sauna",
-                "Dunkelkammer", "Zisterne", "Tonne", "Regentonne", "Kühlbox", "Gefriertruhe",
+SPOT_WORDS_F = ["Box", "Kiste", "Truhe", "Hütte", "Laube", "Vitrine 2", "Kommode", "Anrichte", "Zisterne", "Tonne", "Regentonne", "Kühlbox", "Gefriertruhe",
                 "Zigarrenkiste", "Weinkiste", "Wurmkiste", "Schublade", "Hängematte", "Orgel",
-                "Harfe", "Gitarre", "Geige", "Bibliothek", "Theke", "Bar", "Konsole",
+                "Harfe", "Gitarre", "Geige", "Theke", "Bar", "Konsole",
                 "Lüftungsanlage", "Wärmepumpe", "Batterie", "Hausbatterie", "Solaranlage"]
-SPOT_WORDS_N = ["Regal", "Terrarium 2", "Fass", "Weinfass", "Lager", "Depot", "Labor",
-                "Studio", "Atelier", "Gästebett", "Hochbett", "Kinderbett", "Sideboard",
+SPOT_WORDS_N = ["Regal", "Terrarium 2", "Fass", "Weinfass", "Depot", "Gästebett", "Hochbett", "Kinderbett", "Sideboard",
                 "Gewürzregal", "Schuhregal", "Holzregal", "Paludarium", "Vivarium", "Insektarium",
                 "Formicarium", "Klavier 2", "Schlagzeug", "Cello", "Mischpult", "Notebook",
                 "Patchpanel", "Serverregal", "Gartenhaus", "Baumhaus", "Spielhaus", "Zelt"]
@@ -341,8 +370,17 @@ class House:
                     "shellydimmer2_3c8a1fe0", "0x00158d000", "zigbee2mqtt_0x84fd27fffe",
                     "lumi_lumi_sensor_magnet_aq2_00158d", "tz3000_ji4araar_ts0001_"])
         self.english_ids = R.random() < 0.4
-        n_rooms = max(2, min(len(ROOMS) - 4, size // 4 + R.randint(-1, 2)))
-        names = R.sample([r[0] for r in ROOMS if r[0] != "Badezimmer"], n_rooms)
+        base = [r[0] for r in ROOMS[:N_BASE_ROOMS] if r[0] != "Badezimmer"]
+        n_rooms = max(2, min(len(base) - 3, size // 4 + R.randint(-1, 2)))
+        names = R.sample(base, n_rooms)
+        # 0-3 less common areas in place of ordinary ones
+        rare = [r[0] for r in ROOMS[N_BASE_ROOMS:]]
+        for _ in range(R.choice([0, 1, 1, 2, 3])):
+            spare = [i for i, n in enumerate(names)
+                     if n not in ("Wohnzimmer", "Küche", "Schlafzimmer", "Bad")]
+            new = [n for n in rare if n not in names]
+            if spare and new:
+                names[R.choice(spare)] = R.choice(new)
         if "Bad" in names and R.random() < 0.4:
             names[names.index("Bad")] = "Badezimmer"
         self.rooms = names
@@ -379,7 +417,7 @@ class House:
         opts = []
         if room:
             opts += [f"{room} {label}", f"{label} {room}"]
-            if compound:
+            if compound and ROOM_BY_NAME[room][2]:
                 opts += [ROOM_BY_NAME[room][2] + label.lower()]
         else:
             opts += [label]
