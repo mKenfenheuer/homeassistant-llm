@@ -465,6 +465,34 @@ class House:
                         attrs={"device_class": "humidity", "unit_of_measurement": "%",
                                "_spot": prep})
 
+    def add_device_humidity(self):
+        """A device that measures humidity by itself and is named after the
+        device, not a spot: "CFS Humidity" (filament box of a 3D printer),
+        "4C21 9A0B Humidity". v30 answered "Luftfeuchte am Rack" with such a
+        sensor from another room."""
+        r = R.random()
+        if r < 0.4:
+            name = R.choice(["CFS", "ACE 2", "AMS", "AMS Lite", "Dryer Box", "Sunlu S4",
+                             "Eibos", "Polybox", "Luftentfeuchter", "Comedes", "Meaco",
+                             "Trotec TTK", "Ecoflow Wave", "Klimagerät", "Inkubator"])
+            slug = re.sub(r"[^a-z0-9]+", "_", name.lower().replace("ä", "ae")
+                          .replace("ö", "oe").replace("ü", "ue")).strip("_")
+        else:
+            hx = "".join(R.choice("0123456789ABCDEF") for _ in range(8))
+            name = f"{hx[:4]} {hx[4:]}" if r < 0.7 else f"TH {hx[:4]}"
+            slug = name.lower().replace(" ", "_")
+        name = R.choice([f"{name} Humidity", f"{name} Humidity", f"{name} Luftfeuchtigkeit"])
+        eid = f"sensor.{slug}_humidity"
+        if eid in self.used_ids or name in self.used_names:
+            return None
+        room = R.choice(self.rooms) if R.random() < 0.8 else None
+        e = Ent(eid, name, room, "sensor", "Luftfeuchtigkeit", "f", str(R.randint(15, 60)),
+                {"device_class": "humidity", "unit_of_measurement": "%", "_device": True})
+        self.used_ids.add(eid)
+        self.used_names.add(name)
+        self.ents.append(e)
+        return e
+
     def add_room_group(self, room):
         """A group of a room's covers ("Rollläden Wohnzimmer", "Rollos Wohn-
         und Esszimmer") next to its members, as many installs have it."""
@@ -2146,8 +2174,13 @@ def s_question(h, loc):
         # spot sensors and room sensors named the same way, only the name tells
         for _ in range(R.choice([0, 1, 1, 2])):
             h.add_spot_humidity(R.choice(indoor))
-        if R.random() < 0.7:
+        if FORCE.get("station"):
+            if not h.add_weather_station():
+                return None
+        elif R.random() < 0.7:
             h.add_weather_station()
+        for _ in range(R.choice([0, 1, 1, 2] if FORCE.get("station") else [0, 0, 1, 2])):
+            h.add_device_humidity()
         for room in R.sample(h.rooms, min(len(h.rooms), R.choice([1, 1, 2]))):
             if [x for x in h.of("sensor", room) if x.attrs.get("device_class") == "humidity"]:
                 continue
@@ -2220,9 +2253,12 @@ def s_question(h, loc):
         ids, must = [e], [val]
     elif kind in ("humidity", "humidity_spot"):
         cands = [e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"
-                 and (kind == "humidity" or e.attrs.get("_spot"))]
+                 and (kind == "humidity" or e.attrs.get("_spot")) and not e.attrs.get("_device")]
         station = [e for e in cands if e.attrs.get("_station")]
-        if station and kind == "humidity_spot" and R.random() < 0.7:
+        if FORCE.get("station"):
+            inner = [x for x in station if "_indoor_" in x.eid]
+            e = R.choice(inner if inner and R.random() < 0.85 else station)
+        elif station and kind == "humidity_spot" and R.random() < 0.7:
             # mostly the indoor sensor: its id only extends the outdoor one
             inner = [x for x in station if "_indoor_" in x.eid]
             e = R.choice(inner if inner and R.random() < 0.7 else station)
@@ -4005,6 +4041,8 @@ def build_cases():
               for svc, fn in SERVICE_CASES]
     cases += [("command:cover_room_group", s_command, {"intent": i_cover, "room_group": True})]
     cases += [(f"question:{k}", s_question, {"qkind": k}) for k in QKINDS]
+    cases += [("question:humidity_spot_station", s_question,
+               {"qkind": "humidity_spot", "station": True})]
     cases += [("compound", s_compound, {}), ("compound:question", s_compound_question, {}),
               ("relative_climate", s_relative_climate, {}),
               ("unknown:device", s_unknown, {"unknown": "device"}),
