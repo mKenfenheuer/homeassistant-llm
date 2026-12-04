@@ -16,6 +16,7 @@ ap.add_argument("lang")
 ap.add_argument("source_job")
 ap.add_argument("dataset")
 ap.add_argument("--version", default="v18")
+ap.add_argument("--quant", default="Q4_K_M")
 ap.add_argument("--studio", default="http://10.1.250.48")
 ap.add_argument("--project", default="prj_0199ca9ac16a")
 a = ap.parse_args()
@@ -23,8 +24,8 @@ key = (Path.home() / ".config/ai-studio/key").read_text().strip()
 L = a.lang.upper()
 name = f"qwen2.5-3b-ha-{a.version}"
 body = {"kind": "export_gguf", "project_id": a.project,
-        "name": f"HA LLM {L} {a.version} → GGUF Q4_K_M (imatrix)",
-        "config": {"source_job": a.source_job, "quantize": "Q4_K_M",
+        "name": f"HA LLM {L} {a.version} → GGUF {a.quant} (imatrix)",
+        "config": {"source_job": a.source_job, "quantize": a.quant,
                    "imatrix": {"studio_dataset": a.dataset, "split": "train", "rows": 300,
                                "ctx": 4096, "seed": 0},
                    "chat_template": (ROOT / f"templates/chat_template.{a.lang}.jinja").read_text(),
