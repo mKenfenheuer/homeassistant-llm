@@ -16,18 +16,35 @@ listed in `models.json`); the app downloads the one of the selected
 language. German models stay in `/share/ha_llm/`, other languages go to
 `/share/ha_llm/<language>/`. Set the same language in the integration.
 
+## Model quality
+
+`model_quality` selects the quantization of the official model:
+
+| Option | File | Size | GPU memory | Use |
+|--------|------|------|------------|-----|
+| `standard` | Q4_K_M | 1.9 GB | about 2300 MiB | CPU, or a 6 GB GPU shared with HA TTS and HA Whisper |
+| `high` (default) | Q6_K | 2.5 GB | about 2800 MiB | recommended |
+| `maximum` | Q8_0 | 3.3 GB | about 3600 MiB | GPUs with enough memory |
+
+Higher quality picks the right device more reliably when several names are
+alike. In the public acceptance house, the German v31 passes 57 of 58 turns
+as `standard` and all 58 as `high` and `maximum`. On the CPU, `standard`
+answers fastest. Changing the option downloads the other file on the next
+start and deletes the previous one. Models that exist in only one
+quantization so far are loaded in that one.
+
 ## Model
 
-On the first start the app downloads the GGUF file (1.9 GB) from Hugging Face
+On the first start the app downloads the GGUF file (1.9 to 3.3 GB) from Hugging Face
 to `/share/ha_llm/` and checks its SHA-256. An interrupted download resumes on
 the next start. After that the server starts without a download.
 
 With `auto_update` (default: on) the app checks on start and every
 `update_interval` hours (default: 6) whether Hugging Face has a new model
-(`latest.json`). It downloads a new model while the server keeps running,
+(`models.json`). It downloads a new model while the server keeps running,
 checks the SHA-256, restarts the server with it and deletes the old one. The
 first request afterwards takes as long as after a restart. A new model
-temporarily needs twice the disk space (2 × 1.9 GB).
+temporarily needs twice the disk space (two files of the chosen quality).
 
 A custom model can be set with `model_path` or `model_url`, automatic updates
 are off then. Example: `/share/ha_llm/custom.gguf`. For a private Hugging Face

@@ -60,6 +60,12 @@ fi
 # model chosen by the last automatic update (url and sha256, one per line)
 STATE="${MODEL_DIR}/current_model"
 
+# quality of the official model: quantization variant from models.json
+case "$(opt model_quality)" in
+    standard) QUANT=Q4_K_M ;;
+    maximum)  QUANT=Q8_0 ;;
+    *)        QUANT=Q6_K ;;
+esac
 MODEL_URL="$(opt model_url)"
 MODEL_SHA="$(opt model_sha256)"
 MODEL_PATH="$(opt model_path)"
@@ -142,14 +148,19 @@ fi
 
 # download URL SHA PATH: resumable, checks SHA-256, 0 on success
 download() {
-    local url="$1" sha="$2" path="$3" part="$3.part"
+    local url="$1" sha="$2" path="$3" part="$3.part" size="${4:-}"
     local auth=()
     if [ -n "$HF_TOKEN" ]; then
         auth=(-H "Authorization: Bearer ${HF_TOKEN}")
     fi
     mkdir -p "$(dirname "$path")"
     echo "[INFO] Downloading model ${url}"
-    echo "[INFO] Target ${path} (about 1.9 GB, an interrupted download resumes)"
+    if [ -n "$size" ] && [ "$size" -gt 0 ] 2>/dev/null; then
+        size="$(awk -v b="$size" 'BEGIN{printf "%.1f GB", b/1e9}')"
+    else
+        size="2 to 3.5 GB"
+    fi
+    echo "[INFO] Target ${path} (${size}, an interrupted download resumes)"
     if ! curl -fL --retry 5 --retry-delay 10 --no-progress-meter -C - \
             "${auth[@]}" -o "$part" "$url"; then
         # curl also fails with HTTP 416 if the .part file is already complete
@@ -170,7 +181,8 @@ download() {
     echo "[INFO] Download complete"
 }
 
-# prints "url sha256 version" of the newest model this add-on can run
+# prints "url sha256 version size" of the newest model this add-on can run,
+# in the chosen quantization if models.json lists it (else the default file)
 manifest() {
     local auth=()
     if [ -n "$HF_TOKEN" ]; then
@@ -178,20 +190,26 @@ manifest() {
     fi
     curl -fsL --max-time 30 "${auth[@]}" "$MANIFEST_URL" 2>/dev/null | python3 -c '
 import json, re, sys
-repo, supported, lang = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+repo, supported, lang, quant = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
 m = json.load(sys.stdin).get("languages", {}).get(lang)
 if m is None:
     print("[INFO] No model for language %s in models.json" % lang, file=sys.stderr)
     sys.exit(3)
-f, sha = m["file"], m["sha256"].lower()
+v = (m.get("variants") or {}).get(quant)
+if v is None:
+    v = m
+    if m.get("variants"):
+        print("[INFO] Model %s has no %s variant, using %s" % (m.get("version"), quant, m["file"]),
+              file=sys.stderr)
+f, sha, size = v["file"], v["sha256"].lower(), int(v.get("size") or 0)
 if not re.fullmatch(r"([a-z]{2,3}/)?[A-Za-z0-9._-]+\.gguf", f) or not re.fullmatch(r"[0-9a-f]{64}", sha):
     sys.exit("invalid manifest")
 if int(m.get("schema", 0)) > supported:
     print("[INFO] Model %s needs schema %s, available after an app update"
           % (m.get("version"), m["schema"]), file=sys.stderr)
     sys.exit(2)
-print(f"{repo}/{f}", sha, m.get("version", "?"))
-' "$HF_REPO" "$SUPPORTED_SCHEMA" "$LANGUAGE"
+print(f"{repo}/{f}", sha, m.get("version", "?"), size)
+' "$HF_REPO" "$SUPPORTED_SCHEMA" "$LANGUAGE" "$QUANT"
 }
 
 # removes official model files other than the current one
@@ -225,8 +243,8 @@ if $MANAGED; then
         NEW="$(manifest)" || NEW=""
     fi
     if [ -n "$NEW" ]; then
-        read -r MODEL_URL MODEL_SHA VERSION <<< "$NEW"
-        echo "[INFO] Current model on Hugging Face: ${VERSION}"
+        read -r MODEL_URL MODEL_SHA VERSION MODEL_SIZE <<< "$NEW"
+        echo "[INFO] Current model on Hugging Face: ${VERSION} ($(basename "$MODEL_URL"))"
     elif [ "$AUTO_UPDATE" = "true" ] && [ -f "$STATE" ] \
             && [ -f "${MODEL_DIR}/$(basename "$(head -1 "$STATE")")" ]; then
         echo "[INFO] Hugging Face not reachable, using the last downloaded model"
@@ -247,7 +265,7 @@ fi
 
 if [ ! -f "$MODEL_PATH" ]; then
     [ -n "$MODEL_URL" ] || fail "Model file ${MODEL_PATH} is missing and model_url is empty."
-    download "$MODEL_URL" "$MODEL_SHA" "$MODEL_PATH" || fail "No model available. A restart tries again."
+    download "$MODEL_URL" "$MODEL_SHA" "$MODEL_PATH" "${MODEL_SIZE:-}" || fail "No model available. A restart tries again."
 fi
 if $MANAGED; then
     if [ "$(head -1 "$STATE" 2>/dev/null)" != "$MODEL_URL" ]; then
@@ -360,13 +378,13 @@ while true; do
         fi
     done
     NEW="$(manifest)" || continue
-    read -r NEW_URL NEW_SHA VERSION <<< "$NEW"
+    read -r NEW_URL NEW_SHA VERSION NEW_SIZE <<< "$NEW"
     if [ "$NEW_SHA" = "$MODEL_SHA" ]; then
         continue
     fi
     echo "[INFO] New model ${VERSION} available"
     NEW_PATH="${MODEL_DIR}/$(basename "$NEW_URL")"
-    if [ "$NEW_PATH" = "$MODEL_PATH" ] || ! download "$NEW_URL" "$NEW_SHA" "$NEW_PATH"; then
+    if [ "$NEW_PATH" = "$MODEL_PATH" ] || ! download "$NEW_URL" "$NEW_SHA" "$NEW_PATH" "$NEW_SIZE"; then
         continue
     fi
     echo "[INFO] Switching to model ${VERSION}"

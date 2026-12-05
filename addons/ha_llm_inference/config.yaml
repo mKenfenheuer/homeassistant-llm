@@ -1,5 +1,5 @@
 name: HA LLM Inference
-version: "0.15.0"
+version: "0.16.0"
 slug: ha_llm_inference
 description: llama.cpp server with the Home Assistant language model, on the GPU (NVIDIA, AMD, Intel) or the CPU
 arch:
@@ -23,6 +23,7 @@ homeassistant_api: true
 video: true
 options:
   language: de
+  model_quality: high
   auto_update: true
   update_interval: 6
   model_url: ""
@@ -36,6 +37,7 @@ options:
   extra_args: ""
 schema:
   language: list(de|en|es|fr|it|nl)
+  model_quality: list(standard|high|maximum)
   auto_update: bool
   update_interval: int(1,168)
   model_url: str?

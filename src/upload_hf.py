@@ -13,7 +13,7 @@ Uploading one language replaces only its own files and rows; --all (or
 written by src/gen_all.py.
 
 Requires HF_TOKEN in the environment (or `hf auth login`) with write access.
-Usage: python src/upload_hf.py [--lang de] [--gguf FILE] [--dataset-only]
+Usage: python src/upload_hf.py [--lang de] [--gguf FILE[,FILE...]] [--dataset-only]
                                [--model-repo ID] [--dataset-repo ID] [--private]
        python src/upload_hf.py --all | --langs de,en,...   (dataset only)
 """
@@ -50,8 +50,27 @@ def opt(argv, name, default=None):
     return default
 
 
-def upload_model(api, tmp, gguf, lang, model_repo, dataset_repo, private):
-    digest = sha256(gguf)
+QUANTS = ("Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0")
+
+
+def quant_of(gguf: Path) -> str:
+    q = next((q for q in QUANTS if gguf.stem.endswith("-" + q)), None)
+    if q is None:
+        sys.exit(f"{gguf.name}: name must end in -<quant>.gguf, one of {', '.join(QUANTS)}")
+    return q
+
+
+def upload_model(api, tmp, ggufs, lang, model_repo, dataset_repo, private):
+    """ggufs: the quantization variants of one model version. models.json lists
+    them under "variants" (add-on 0.16 picks one by its model_quality option);
+    file/sha256/size stay the Q4_K_M file for add-ons up to 0.15."""
+    variants = {}
+    for g in ggufs:
+        variants[quant_of(g)] = {"file": f"{lang}/{g.name}", "sha256": sha256(g),
+                                 "size": g.stat().st_size}
+    main_q = "Q4_K_M" if "Q4_K_M" in variants else next(iter(variants))
+    gguf = next(g for g in ggufs if quant_of(g) == main_q)
+    digest = variants[main_q]["sha256"]
     hf = ROOT / "hf/model"
     # models.json for the add-on's automatic update: hf/model/<lang>/latest.json
     # holds version, schema and notes; file, hash and size come from the GGUF.
@@ -64,7 +83,8 @@ def upload_model(api, tmp, gguf, lang, model_repo, dataset_repo, private):
         manifest_prev = {}
     if manifest_prev.get("file") == f"{lang}/{gguf.name}":
         manifest_prev = {}
-    manifest.update(file=f"{lang}/{gguf.name}", sha256=digest, size=gguf.stat().st_size)
+    manifest.update(variants[main_q])
+    manifest["variants"] = dict(sorted(variants.items(), key=lambda kv: QUANTS.index(kv[0])))
     index = {"languages": {}}
     try:
         index = json.loads(Path(hf_hub_download(model_repo, "models.json")).read_text())
@@ -81,12 +101,13 @@ def upload_model(api, tmp, gguf, lang, model_repo, dataset_repo, private):
     shutil.copy(hf / "NOTICE", out / "NOTICE")
     shutil.copy(ROOT / f"templates/chat_template.{lang}.jinja", out / lang / "chat_template.jinja")
     shutil.copy(hf_hub_download("Qwen/Qwen2.5-3B-Instruct", "LICENSE"), out / "LICENSE")
-    (out / lang / gguf.name).symlink_to(gguf)
+    for g in ggufs:
+        (out / lang / g.name).symlink_to(g)
     api.create_repo(model_repo, repo_type="model", private=private, exist_ok=True)
-    # the current GGUF of this language and the previous one stay (the
-    # previous add-on version still downloads it as its default model);
+    # the current GGUFs of this language and the previous default file stay
+    # (the previous add-on version still downloads it as its default model);
     # older ones are deleted in the same commit, other languages untouched
-    keep = {f"{lang}/{gguf.name}"}
+    keep = {v["file"] for v in variants.values()}
     if prev := manifest_prev.get("file"):
         keep.add(prev)
     old = [f for f in api.list_repo_files(model_repo)
@@ -95,8 +116,8 @@ def upload_model(api, tmp, gguf, lang, model_repo, dataset_repo, private):
                       commit_message=f"Modell {lang} {manifest.get('version', gguf.stem)}",
                       delete_patterns=old or None)
     print(f"model:     https://huggingface.co/{model_repo}")
-    print(f"model_url: https://huggingface.co/{model_repo}/resolve/main/{lang}/{gguf.name}")
-    print(f"sha256:    {digest}")
+    for q, v in manifest["variants"].items():
+        print(f"{q:7s} https://huggingface.co/{model_repo}/resolve/main/{v['file']}  {v['sha256']}")
 
 
 def merged_rows(api, repo, fname, langs):
@@ -173,13 +194,14 @@ def main():
         langs = opt(argv, "--langs").split(",")
         dataset_only = True
     if not dataset_only and not gguf:
-        sys.exit("--gguf FILE is required unless --dataset-only, --all or --langs is given")
+        sys.exit("--gguf FILE[,FILE...] (one per quantization) is required unless --dataset-only, --all or --langs is given")
     api = HfApi()
     print("logged in as", api.whoami()["name"], "- languages:", ", ".join(langs))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         if not dataset_only:
-            upload_model(api, tmp, Path(gguf).resolve(), lang, model_repo, dataset_repo, private)
+            upload_model(api, tmp, [Path(g).resolve() for g in gguf.split(",")], lang,
+                         model_repo, dataset_repo, private)
         upload_dataset(api, tmp, langs, dataset_repo, private)
 
 

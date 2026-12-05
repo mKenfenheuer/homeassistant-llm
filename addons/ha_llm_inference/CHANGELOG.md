@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.0
+
+- New option `model_quality`: `standard` (Q4_K_M, 1.9 GB), `high` (Q6_K,
+  2.5 GB, default) or `maximum` (Q8_0, 3.3 GB). `models.json` lists the
+  variants per language; models with only one file keep loading that one.
+  The German v31 in Q4_K_M answered "Wie hoch ist die Luftfeuchte am Rack?"
+  with a humidity sensor from another room; Q6_K and Q8_0 pass all 58 turns
+  of the acceptance house. On a 6 GB GPU shared with HA TTS and HA Whisper,
+  choose `standard`.
+- The download message shows the real file size.
+
 ## 0.15.0
 
 - Models in six languages: the `language` option takes German (`de`),
