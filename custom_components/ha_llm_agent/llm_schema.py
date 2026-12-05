@@ -221,7 +221,7 @@ LANGUAGES: dict[str, dict[str, Any]] = {
             "Ablauf ausgeführt wird), abbrechen (cancel, cancel_all), "
             "pausieren (pause), fortsetzen (resume), verlängern (add), "
             "verkürzen (subtract) und abfragen (status). name wählt einen "
-            "bestimmten Timer."
+            "bestimmten Timer, device ein anderes Sprachgerät (Name oder Bereich)."
         ),
         "tool_get_time": "Liefert die aktuelle Uhrzeit, den Wochentag und das Datum.",
         "tool_broadcast": "Spricht eine Durchsage auf allen Sprachgeräten im Haus.",
@@ -308,7 +308,7 @@ LANGUAGES: dict[str, dict[str, Any]] = {
             "optionally name and command for a command that runs when the timer "
             "ends), cancel (cancel, cancel_all), pause (pause), resume (resume), "
             "extend (add), shorten (subtract) and query (status). name selects a "
-            "specific timer."
+            "specific timer, device another voice device (name or area)."
         ),
         "tool_get_time": "Returns the current time, the weekday and the date.",
         "tool_broadcast": "Speaks an announcement on all voice devices in the house.",
@@ -394,7 +394,7 @@ LANGUAGES: dict[str, dict[str, Any]] = {
             "seconds, opcionalmente name y command para una orden que se ejecuta al "
             "terminar), cancelar (cancel, cancel_all), pausar (pause), reanudar "
             "(resume), alargar (add), acortar (subtract) y consultar (status). name "
-            "elige un temporizador concreto."
+            "elige un temporizador concreto, device otro dispositivo de voz (nombre o zona)."
         ),
         "tool_get_time": "Devuelve la hora actual, el día de la semana y la fecha.",
         "tool_broadcast": "Dice un aviso en todos los dispositivos de voz de la casa.",
@@ -480,7 +480,7 @@ LANGUAGES: dict[str, dict[str, Any]] = {
             "seconds, en option name et command pour une commande exécutée à la "
             "fin), annuler (cancel, cancel_all), mettre en pause (pause), reprendre "
             "(resume), prolonger (add), raccourcir (subtract) et interroger (status). "
-            "name choisit un minuteur précis."
+            "name choisit un minuteur précis, device un autre appareil vocal (nom ou pièce)."
         ),
         "tool_get_time": "Renvoie l'heure actuelle, le jour de la semaine et la date.",
         "tool_broadcast": "Diffuse une annonce sur tous les appareils vocaux de la maison.",
@@ -566,7 +566,7 @@ LANGUAGES: dict[str, dict[str, Any]] = {
             "facoltativi name e command per un comando eseguito alla scadenza), "
             "annullare (cancel, cancel_all), mettere in pausa (pause), riprendere "
             "(resume), allungare (add), accorciare (subtract) e chiedere lo stato "
-            "(status). name sceglie un timer preciso."
+            "(status). name sceglie un timer preciso, device un altro dispositivo vocale (nome o area)."
         ),
         "tool_get_time": "Restituisce l'ora attuale, il giorno della settimana e la data.",
         "tool_broadcast": "Pronuncia un annuncio su tutti i dispositivi vocali della casa.",
@@ -652,7 +652,7 @@ LANGUAGES: dict[str, dict[str, Any]] = {
             "optioneel name en command voor een opdracht die na afloop wordt "
             "uitgevoerd), annuleren (cancel, cancel_all), pauzeren (pause), hervatten "
             "(resume), verlengen (add), verkorten (subtract) en opvragen (status). "
-            "name kiest een bepaalde timer."
+            "name kiest een bepaalde timer, device een ander spraakapparaat (naam of ruimte)."
         ),
         "tool_get_time": "Geeft de huidige tijd, de weekdag en de datum.",
         "tool_broadcast": "Spreekt een omroepbericht uit op alle spraakapparaten in huis.",
@@ -777,6 +777,7 @@ def build_tools(lang: str = DEFAULT_LANGUAGE) -> list[dict[str, Any]]:
                         "hours": duration, "minutes": duration, "seconds": duration,
                         "name": {"type": "string"},
                         "command": {"type": "string"},
+                        "device": {"type": "string"},
                     },
                     "required": ["action"],
                 },

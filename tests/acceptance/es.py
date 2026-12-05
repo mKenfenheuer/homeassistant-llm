@@ -165,6 +165,8 @@ SAY = {
     'letterbox offline': '¿Hay cartas en el casillero?',
     'no dishwasher': 'Enciende el lavavajillas',
     'timer': 'Pon un temporizador de 10 minutos',
+    'timer garbled': 'Ponún temporizado 11 minutos.',
+    'timer on device': 'Pon un temporizador de 3 minutos en el Echo Show',
     'broadcast': 'Diles a todos que la comida está lista',
     'time': '¿Qué hora es?',
     'thanks': 'Gracias',

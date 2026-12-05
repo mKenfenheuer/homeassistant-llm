@@ -1589,6 +1589,72 @@
    ]
   },
   {
+   "name": "timer garbled",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Zet en tijmer van 11 minuten.",
+     "calls": [
+      [
+       "timer",
+       {
+        "action": "start",
+        "minutes": 11,
+        "command": null
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timer on device",
+   "unavailable": [
+    "binary_sensor.mmwave_01_occupancy",
+    "binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact",
+    "button.q_revo_deep_clean",
+    "light.star_lantern",
+    "sensor.rain_barrel_thread_volume",
+    "switch.tasmota_plug_03_relay",
+    "switch.hmip_psm_00a1b2c3d4e5",
+    "switch.workstation",
+    "switch.nas_1",
+    "vacuum.q_revo"
+   ],
+   "location": "Atelier",
+   "player": "media_player.echo_show_3f2a_media_player_2",
+   "states": {},
+   "turns": [
+    {
+     "text": "Zet een timer van 3 minuten op de Echo Show",
+     "calls": [
+      [
+       "timer",
+       {
+        "action": "start",
+        "minutes": 3,
+        "device": "Echo Show"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "name": "broadcast",
    "unavailable": [
     "binary_sensor.mmwave_01_occupancy",

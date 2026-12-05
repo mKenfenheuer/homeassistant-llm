@@ -165,6 +165,8 @@ SAY = {
     'letterbox offline': 'Zit er post in de brievenbus?',
     'no dishwasher': 'Zet de vaatwasser aan',
     'timer': 'Zet een timer van 10 minuten',
+    'timer garbled': 'Zet en tijmer van 11 minuten.',
+    'timer on device': 'Zet een timer van 3 minuten op de Echo Show',
     'broadcast': 'Zeg tegen iedereen dat het eten klaar is',
     'time': 'Hoe laat is het?',
     'thanks': 'Dankjewel',

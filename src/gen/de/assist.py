@@ -1587,6 +1587,105 @@ def s_timer_start(h, loc):
     return sample(msgs, "timer", [["timer", args]])
 
 
+# "Stell mir einen Timer" as speech recognition writes it down. None of these
+# is a device command, so the result is a plain timer that rings, never a
+# delayed command (a command timer runs the command and stays silent).
+GARBLED_TIMER = ["Stemmelklima", "Stemmel Klima", "Stell mal Klima", "Stellmir Teima", "Stell min Taimer",
+                 "Stelle meinen Teamer", "Schtell ein Timer", "Stell ein Tima", "Stemmel Timer",
+                 "Stellen Timer", "Stell mir ein Teamer", "Stell mal Tim", "Stemm ein Timer",
+                 "Stell mir einen Tiemer", "Stell meine Tima", "Stellmal Tiemer", "Stelle Mina Timer",
+                 "Stell mir eine Klima", "Sternenklima", "Stell einen Teima", "Stemmelteimer",
+                 "Stell mir'n Timer", "Stellt mir Timer", "Stell mir Tina"]
+
+
+def s_timer_garbled(h, loc):
+    hh, m, s, spoken = duration()
+    g = R.choice(GARBLED_TIMER)
+    u = R.choice([f"{g} für {spoken}", f"{g} auf {spoken}", f"{g} {spoken}",
+                  f"{g} für {spoken}.", f"{g}, {spoken}"])
+    args = {"action": "start", **dur_args(hh, m, s)}
+    dur = S.fmt_duration(hh, m, s, LANG)
+    ans = R.choice([f"Der Timer läuft: {dur}.", f"Ich habe einen Timer auf {dur} gestellt.",
+                    f"Timer für {dur} gestartet.", f"Okay, {dur}. Der Timer läuft."])
+    msgs = base_msgs(h, loc) + [user(u)] + call_turn("timer", args, S.timer_result(), ans)
+    return sample(msgs, "timer", [["timer", args]])
+
+
+# voice devices that ring timers: (name as the user says it, "auf dem ..." form)
+TIMER_DEVICES = [("Echo Show", "auf dem Echo Show"), ("Echo Show 5", "auf dem Echo Show 5"),
+                 ("Echo Dot", "auf dem Echo Dot"), ("Voice PE", "auf dem Voice PE"),
+                 ("Home Assistant Voice", "auf dem Home Assistant Voice"),
+                 ("iPhone", "auf dem iPhone"), ("Handy", "auf dem Handy"),
+                 ("Tablet", "auf dem Tablet"), ("Pixel", "auf dem Pixel"),
+                 ("Satellit", "auf dem Satelliten"), ("ESP32-Box", "auf der ESP32-Box"),
+                 ("Küchen-Satellit", "auf dem Küchen-Satelliten")]
+TIMER_DEVICE_AREAS = [("Küche", "in der Küche"), ("Wohnzimmer", "im Wohnzimmer"),
+                      ("Bad", "im Bad"), ("Schlafzimmer", "im Schlafzimmer"),
+                      ("Büro", "im Büro"), ("Kinderzimmer", "im Kinderzimmer")]
+DEVICE_LABELS = ["Echo Show 5 Küche", "Echo Dot Schlafzimmer", "Home Assistant Voice Büro",
+                 "iPhone von Max", "Pixel 9", "Voice PE Wohnzimmer", "Tablet Flur",
+                 "ESP32-S3-Box Bad", "Echo Show 8", "Satellit Kinderzimmer"]
+
+
+def timer_device():
+    """-> (device arg, phrase) by device name or by area."""
+    return R.choice(TIMER_DEVICES if R.random() < 0.7 else TIMER_DEVICE_AREAS)
+
+
+def s_timer_on_device(h, loc):
+    """'Stell auf dem Echo Show einen Timer auf 3 Minuten' -> timer with
+    device; it rings there, not on the asking device."""
+    hh, m, s, spoken = duration()
+    dev, phrase = timer_device()
+    if phrase.startswith("auf ") and R.random() < 0.3:
+        phrase = f"auf {dev}"        # typed or spoken without article: "auf Echo Show"
+    named = R.random() < 0.2
+    name, fuer = R.choice(TIMER_NAMES) if named else ("", "")
+    t = f"einen Timer {fuer}".rstrip() if named else "einen Timer"
+    forms = [f"Stell mir {t} {phrase} für {spoken}", f"Stell {t} {phrase} auf {spoken}",
+             f"Stell {phrase} {t} auf {spoken}", f"Starte {t} {phrase} über {spoken}",
+             f"Kannst du {phrase} {t} auf {spoken} stellen?"]
+    if not named:   # these name no timer
+        forms += [f"Timer {phrase}, {spoken}", f"{cap(spoken)} Timer {phrase}"]
+    u = R.choice(forms)
+    args = {"action": "start", **dur_args(hh, m, s), "device": dev}
+    if named:
+        args["name"] = name
+    dur = S.fmt_duration(hh, m, s, LANG)
+    msgs = base_msgs(h, loc) + [user(u)]
+    if F("unknown"):
+        known = R.sample([d for d in DEVICE_LABELS if not _dev_hit(dev, d)], R.randint(2, 4))
+        result = S.timer_result("no such timer device", devices=known)
+        if dev in dict(TIMER_DEVICE_AREAS):
+            ans = R.choice([f"{cap(phrase)} gibt es kein Sprachgerät für Timer. Möglich sind "
+                            f"{join_de(known)}.",
+                            f"{cap(phrase)} kann ich keinen Timer stellen, nur auf {join_de(known)}."])
+        else:
+            ans = R.choice([f"Ein Sprachgerät {dev} kenne ich nicht. Timer kann ich auf "
+                            f"{join_de(known)} stellen.",
+                            f"{dev} finde ich nicht. Möglich sind {join_de(known)}."])
+        msgs += call_turn("timer", args, result, ans)
+        return sample(msgs, "timer", [["timer", args]], answer_contains=[known[0]])
+    if F("several"):
+        pool = [d for d in DEVICE_LABELS if not _dev_hit(dev, d)]
+        two = [f"{dev} {w}" for w in R.sample(["Küche", "Bad", "Flur", "Büro", "Wohnzimmer"], 2)] \
+            if dev not in dict(TIMER_DEVICE_AREAS) else R.sample(pool, 2)
+        result = S.timer_result("several devices match, name one", devices=two)
+        ans = R.choice([f"Auf welchem Gerät, {join_de(two, 'oder')}?",
+                        f"Meinst du {join_de(two, 'oder')}?"])
+        msgs += call_turn("timer", args, result, ans)
+        return sample(msgs, "timer", [["timer", args]])
+    lab = f"{name}-Timer" if named else "Timer"
+    ans = R.choice([f"Der {lab} {phrase} läuft: {dur}.", f"Ich habe {phrase} einen {lab} auf {dur} gestellt.",
+                    f"Okay, {dur}. Der {lab} {phrase} läuft."])
+    msgs += call_turn("timer", args, S.timer_result(), ans)
+    return sample(msgs, "timer", [["timer", args]])
+
+
+def _dev_hit(dev, label):
+    return dev.casefold() in label.casefold()
+
+
 DELAY_INTENTS = ["i_light_onoff", "i_light_room_phrase", "i_switch", "i_cover", "i_climate",
                  "i_media", "i_fan_pct", "i_vacuum", "i_scene"]
 
@@ -2023,7 +2122,11 @@ def cases():
         ("timer:start", s_timer_start, {"named": False}),
         ("timer:start_named", s_timer_start, {"named": True}),
         ("timer:unsupported", s_timer_start, {"unsupported": True}),
-        ("timer:delayed", s_timer_delayed, {}), ("timer:status", s_timer_status, {}),
+        ("timer:delayed", s_timer_delayed, {}), ("timer:garbled", s_timer_garbled, {}),
+        ("timer:on_device", s_timer_on_device, {}),
+        ("timer:device_unknown", s_timer_on_device, {"unknown": True}),
+        ("timer:device_several", s_timer_on_device, {"several": True}),
+        ("timer:status", s_timer_status, {}),
         ("timer:cancel", s_timer_op, {"op": "cancel"}), ("timer:pause", s_timer_op, {"op": "pause"}),
         ("timer:resume", s_timer_op, {"op": "resume"}), ("timer:add", s_timer_op, {"op": "add"}),
         ("timer:subtract", s_timer_op, {"op": "subtract"}),

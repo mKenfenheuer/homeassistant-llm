@@ -165,6 +165,8 @@ SAY = {
     'letterbox offline': 'Ist Post im Postkasten?',
     'no dishwasher': 'Schalte die Spülmaschine ein',
     'timer': 'Stell einen Timer auf 10 Minuten',
+    'timer garbled': 'Stemmelklima für 11 Minuten.',
+    'timer on device': 'Stell mir einen Timer auf dem Echo Show für 3 Minuten',
     'broadcast': 'Sag allen, dass das Essen fertig ist',
     'time': 'Wie spät ist es?',
     'thanks': 'Danke',

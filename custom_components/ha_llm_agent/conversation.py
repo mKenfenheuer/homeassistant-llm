@@ -707,18 +707,58 @@ class HaLlmAgentEntity(conversation.ConversationEntity,
         await play(best)
 
     async def _intent(self, intent_type: str, slots: dict[str, Any],
-                      user_input: conversation.ConversationInput) -> intent.IntentResponse:
+                      user_input: conversation.ConversationInput,
+                      device_id: str | None = None) -> intent.IntentResponse:
+        """device_id: run the intent for another device than the asking one
+        (a timer "auf dem Echo Show" rings there)."""
         return await intent.async_handle(
             self.hass, DOMAIN, intent_type,
             {k: {"value": v} for k, v in slots.items()},
             text_input=user_input.text, context=user_input.context,
             language=user_input.language, assistant=conversation.DOMAIN,
-            device_id=user_input.device_id, satellite_id=user_input.satellite_id,
+            device_id=device_id or user_input.device_id,
+            satellite_id=None if device_id else user_input.satellite_id,
             conversation_agent_id=self.entity_id)
 
-    async def _timer_list(self, user_input) -> list[dict]:
+    def _timer_devices(self) -> dict[str, list[str]]:
+        """Devices that ring timers (voice satellites, phones):
+        {device_id: [device name, area name]}."""
         try:
-            resp = await self._intent(intent.INTENT_TIMER_STATUS, {}, user_input)
+            from homeassistant.components.intent.timers import TIMER_DATA
+        except ImportError:
+            return {}
+        manager = self.hass.data.get(TIMER_DATA)
+        if manager is None:
+            return {}
+        dev_reg, area_reg = dr.async_get(self.hass), ar.async_get(self.hass)
+        out: dict[str, list[str]] = {}
+        for device_id in manager.handlers:
+            if (dev := dev_reg.async_get(device_id)) is None:
+                continue
+            names = [dev.name_by_user or dev.name or ""]
+            if dev.area_id and (area := area_reg.async_get_area(dev.area_id)):
+                names.append(area.name)
+            out[device_id] = [n for n in names if n]
+        return out
+
+    def _timer_device(self, wanted: str) -> tuple[str | None, str | None, list[str]]:
+        """The timer device the user named -> (device_id, error, device names).
+        A device name or its area matches ("Echo Show", "Küche")."""
+        devices = self._timer_devices()
+        labels = sorted({names[0] for names in devices.values() if names})
+        hits = [d for d, names in devices.items() if any(_matches(wanted, n) for n in names)]
+        if len(hits) > 1:   # "Echo Show" with "Echo Show 5" and "Echo Show 8": the exact name wins
+            exact = [d for d in hits if any(_norm(n) == _norm(wanted) for n in devices[d])]
+            hits = exact or hits
+        if len(hits) == 1:
+            return hits[0], None, labels
+        if hits:
+            return None, "several devices match, name one", sorted(devices[d][0] for d in hits)
+        return None, "no such timer device", labels
+
+    async def _timer_list(self, user_input, device_id: str | None = None) -> list[dict]:
+        try:
+            resp = await self._intent(intent.INTENT_TIMER_STATUS, {}, user_input, device_id)
         except intent.IntentError:
             return []
         return [S.timer_status_entry(
@@ -752,17 +792,22 @@ class HaLlmAgentEntity(conversation.ConversationEntity,
             slots["name"] = str(args["name"])
         if action == "start" and args.get("command"):
             slots["conversation_command"] = str(args["command"])
+        target = None
+        if args.get("device"):
+            target, error, names = self._timer_device(str(args["device"]))
+            if error:
+                return S.timer_result(error, devices=names)
         try:
-            resp = await self._intent(intents[action], slots, user_input)
+            resp = await self._intent(intents[action], slots, user_input, target)
         except intent.IntentError as err:
             kind = type(err).__name__
             if kind == "TimersNotSupportedError":
                 return S.timer_result("timers are not supported on this device")
             if kind == "TimerNotFoundError":
-                return S.timer_result("no matching timer", await self._timer_list(user_input))
+                return S.timer_result("no matching timer", await self._timer_list(user_input, target))
             if kind == "MultipleTimersMatchedError":
                 return S.timer_result("several timers match, name one",
-                                      await self._timer_list(user_input))
+                                      await self._timer_list(user_input, target))
             return S.timer_result(str(err) or kind)
         if action == "status":
             timers = [S.timer_status_entry(

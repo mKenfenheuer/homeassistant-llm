@@ -85,6 +85,10 @@ SCENARIOS = [
     ("letterbox offline", [{"calls": [G("binary_sensor.hmip_swdm_2_00a1b2c3d4e5f6_contact")]}]),
     ("no dishwasher", [{"calls": []}]),
     ("timer", [{"calls": [["timer", {"action": "start", "minutes": 10}]]}]),
+    # speech recognition garbled "set me a timer": a plain timer, not a delayed command
+    ("timer garbled", [{"calls": [["timer", {"action": "start", "minutes": 11, "command": None}]]}]),
+    # the timer rings on another voice device than the asking one
+    ("timer on device", [{"calls": [["timer", {"action": "start", "minutes": 3, "device": "Echo Show"}]]}]),
     ("broadcast", [{"calls": [["broadcast", {}]]}]),
     ("time", [{"calls": [["get_time", {}]]}]),
     ("thanks", [{"no_tool": True}]),
