@@ -73,8 +73,8 @@ def normalize_text(text: str, language: str) -> str:
     return numbers_to_words(text, language)
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
-                            async_add_entities: AddEntitiesCallback) -> None:
+async def async_fetch_props(hass: HomeAssistant, entry: ConfigEntry) -> dict:
+    """Properties of the TTS server; ConfigEntryNotReady while it is unreachable."""
     url = entry.data[CONF_URL].rstrip("/")
     session = async_get_clientsession(hass)
     try:
@@ -84,7 +84,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
             props = await resp.json(content_type=None)
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
         raise ConfigEntryNotReady(f"TTS server at {url} not ready: {err}") from err
+    return props
 
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
+                            async_add_entities: AddEntitiesCallback) -> None:
+    url = entry.data[CONF_URL].rstrip("/")
+    props = entry.runtime_data
     model = props.get("model_alias") or "lfm3-omni"
     server_voices = props.get("voices") or []
     voice_files = ([] if server_voices

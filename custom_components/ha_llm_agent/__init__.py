@@ -21,6 +21,12 @@ def _platforms(entry: ConfigEntry) -> list[Platform]:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if entry.data.get(CONF_TYPE) == TYPE_TTS:
+        # ConfigEntryNotReady only makes Home Assistant retry when it comes from
+        # here; raised in the platform it became a permanent setup error, and
+        # tts.local_tts stayed missing after the TTS server came back
+        from .tts import async_fetch_props
+        entry.runtime_data = await async_fetch_props(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
