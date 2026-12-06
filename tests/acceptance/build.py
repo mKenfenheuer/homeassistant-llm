@@ -89,6 +89,9 @@ SCENARIOS = [
     ("timer garbled", [{"calls": [["timer", {"action": "start", "minutes": 11, "command": None}]]}]),
     # the timer rings on another voice device than the asking one
     ("timer on device", [{"calls": [["timer", {"action": "start", "minutes": 3, "device": "Echo Show"}]]}]),
+    ("timer on device named", [{"calls": [["timer", {"action": "start", "minutes": 5, "device": "Echo Show", "name": "Pizza"}]]}]),
+    # a timer name is no device ("Hausaufgaben" is not the area "Haus")
+    ("timer named", [{"calls": [["timer", {"action": "start", "minutes": 20, "device": None}]]}]),
     ("broadcast", [{"calls": [["broadcast", {}]]}]),
     ("time", [{"calls": [["get_time", {}]]}]),
     ("thanks", [{"no_tool": True}]),

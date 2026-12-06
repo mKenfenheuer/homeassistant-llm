@@ -167,6 +167,8 @@ SAY = {
     'timer': 'Stell einen Timer auf 10 Minuten',
     'timer garbled': 'Stemmelklima für 11 Minuten.',
     'timer on device': 'Stell mir einen Timer auf dem Echo Show für 3 Minuten',
+    'timer on device named': 'Stell auf dem Echo Show einen Timer für die Pizza auf 5 Minuten',
+    'timer named': 'Stell einen Timer für die Hausaufgaben auf 20 Minuten',
     'broadcast': 'Sag allen, dass das Essen fertig ist',
     'time': 'Wie spät ist es?',
     'thanks': 'Danke',

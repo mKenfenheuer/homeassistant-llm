@@ -1639,7 +1639,7 @@ def s_timer_on_device(h, loc):
     dev, phrase = timer_device()
     if phrase.startswith("auf ") and R.random() < 0.3:
         phrase = f"auf {dev}"        # typed or spoken without article: "auf Echo Show"
-    named = R.random() < 0.2
+    named = F("named", R.random() < 0.2)
     name, fuer = R.choice(TIMER_NAMES) if named else ("", "")
     t = f"einen Timer {fuer}".rstrip() if named else "einen Timer"
     forms = [f"Stell mir {t} {phrase} für {spoken}", f"Stell {t} {phrase} auf {spoken}",
@@ -2124,6 +2124,7 @@ def cases():
         ("timer:unsupported", s_timer_start, {"unsupported": True}),
         ("timer:delayed", s_timer_delayed, {}), ("timer:garbled", s_timer_garbled, {}),
         ("timer:on_device", s_timer_on_device, {}),
+        ("timer:on_device_named", s_timer_on_device, {"named": True}),
         ("timer:device_unknown", s_timer_on_device, {"unknown": True}),
         ("timer:device_several", s_timer_on_device, {"several": True}),
         ("timer:status", s_timer_status, {}),
