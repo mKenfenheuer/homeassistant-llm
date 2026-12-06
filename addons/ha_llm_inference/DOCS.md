@@ -25,6 +25,7 @@ language. German models stay in `/share/ha_llm/`, other languages go to
 | `standard` | Q4_K_M | 1.9 GB | about 2300 MiB | CPU, or a 6 GB GPU shared with HA TTS and HA Whisper |
 | `high` (default) | Q6_K | 2.5 GB | about 2800 MiB | recommended |
 | `maximum` | Q8_0 | 3.3 GB | about 3600 MiB | GPUs with enough memory |
+| `full` | F16 | 6.2 GB | about 6800 MiB | GPUs with 8 GB or more for the model alone |
 
 Higher quality picks the right device more reliably when several names are
 alike. In the public acceptance house, the German v31 passes 57 of 58 turns

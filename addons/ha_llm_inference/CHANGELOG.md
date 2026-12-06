@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+- `model_quality: full` loads the unquantized F16 model (6.2 GB, about
+  6800 MiB GPU memory). It needs no quantization at all and suits GPUs
+  with memory to spare.
+
 ## 0.16.0
 
 - New option `model_quality`: `standard` (Q4_K_M, 1.9 GB), `high` (Q6_K,

@@ -64,6 +64,7 @@ STATE="${MODEL_DIR}/current_model"
 case "$(opt model_quality)" in
     standard) QUANT=Q4_K_M ;;
     maximum)  QUANT=Q8_0 ;;
+    full)     QUANT=F16 ;;
     *)        QUANT=Q6_K ;;
 esac
 MODEL_URL="$(opt model_url)"

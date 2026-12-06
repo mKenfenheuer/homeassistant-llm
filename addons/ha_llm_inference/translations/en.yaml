@@ -4,7 +4,7 @@ configuration:
     description: "Language of the model. The app downloads the model of this language. German (de), English (en), Spanish (es), French (fr), Italian (it) or Dutch (nl)."
   model_quality:
     name: Model quality
-    description: "standard = Q4_K_M, 1.9 GB, about 2300 MiB GPU memory, fastest on the CPU. high = Q6_K, 2.5 GB, about 2800 MiB, recommended. maximum = Q8_0, 3.3 GB, about 3600 MiB. Higher quality picks the right device more reliably when names are similar."
+    description: "standard = Q4_K_M, 1.9 GB, about 2300 MiB GPU memory, fastest on the CPU. high = Q6_K, 2.5 GB, about 2800 MiB, recommended. maximum = Q8_0, 3.3 GB, about 3600 MiB. full = F16 without quantization, 6.2 GB, about 6800 MiB. Higher quality picks the right device more reliably when names are similar."
   auto_update:
     name: Update model automatically
     description: Downloads new models from Hugging Face as soon as they are published. Only applies if model URL and local model file are empty.
@@ -34,7 +34,7 @@ configuration:
     description: Number of model layers on the GPU. 99 = all, 0 = CPU only.
   gpu_memory:
     name: GPU memory budget (MiB)
-    description: "0 = no limit. Otherwise the app keeps at most this much GPU memory and puts the remaining layers on the CPU. Replaces GPU layers. The model needs about 2300 (standard), 2800 (high) or 3600 MiB (maximum)."
+    description: "0 = no limit. Otherwise the app keeps at most this much GPU memory and puts the remaining layers on the CPU. Replaces GPU layers. The model needs about 2300 (standard), 2800 (high), 3600 (maximum) or 6800 MiB (full)."
   extra_args:
     name: Extra arguments
     description: Additional llama-server parameters, e.g. --mlock

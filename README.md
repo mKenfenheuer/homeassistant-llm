@@ -20,7 +20,7 @@ The conversation model is Qwen2.5-3B-Instruct with LoRA (Built with Qwen,
 Qwen RESEARCH LICENSE, non-commercial use only), available in German,
 English, Spanish, French, Italian and Dutch. The app option `model_quality`
 picks the GGUF file: `standard` (Q4_K_M, 1.9 GB), `high` (Q6_K, 2.5 GB,
-default) or `maximum` (Q8_0, 3.3 GB).
+default), `maximum` (Q8_0, 3.3 GB) or `full` (F16, 6.2 GB).
 
 ## Installation
 
@@ -57,10 +57,11 @@ Assistant OS. NVIDIA needs the NVIDIA variant of Home Assistant OS, so far only
 available as a [test image](https://github.com/mKenfenheuer/operating-system/releases).
 Both apps share the same base images, Docker stores them only once.
 
-HA LLM Inference needs about 2300 MiB (`standard`), 2800 MiB (`high`) or
-3600 MiB (`maximum`), HA TTS 2600 MiB and HA Whisper 900 to 1100 MiB. All
-three apps fit on a GPU with 6 GB with `model_quality: standard`, on 8 GB
-with `high` or `maximum`. On a smaller GPU the option
+HA LLM Inference needs about 2300 MiB (`standard`), 2800 MiB (`high`),
+3600 MiB (`maximum`) or 6800 MiB (`full`), HA TTS 2600 MiB and HA Whisper
+900 to 1100 MiB. All three apps fit on a GPU with 6 GB with
+`model_quality: standard`, on 8 GB with `high` or `maximum` and on 12 GB
+with `full`. On a smaller GPU the option
 `gpu_memory` of HA LLM Inference and HA TTS sets a budget, the rest of the
 model then runs on the CPU. If an app doesn't get enough GPU memory at the
 start, it tries again and at last runs on the CPU instead of stopping.
