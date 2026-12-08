@@ -1639,12 +1639,17 @@ def s_timer_on_device(h, loc):
     dev, phrase = timer_device()
     if phrase.startswith("auf ") and R.random() < 0.3:
         phrase = f"auf {dev}"        # typed or spoken without article: "auf Echo Show"
-    named = F("named", R.random() < 0.2)
+    named = F("named", R.random() < 0.5)
     name, fuer = R.choice(TIMER_NAMES) if named else ("", "")
     t = f"einen Timer {fuer}".rstrip() if named else "einen Timer"
-    forms = [f"Stell mir {t} {phrase} für {spoken}", f"Stell {t} {phrase} auf {spoken}",
-             f"Stell {phrase} {t} auf {spoken}", f"Starte {t} {phrase} über {spoken}",
-             f"Kannst du {phrase} {t} auf {spoken} stellen?"]
+    # device first: "Stell auf dem Echo Show einen Timer für die Pizza auf 5 Minuten"
+    forms = [f"Stell {phrase} {t} auf {spoken}", f"Kannst du {phrase} {t} auf {spoken} stellen?",
+             f"Bitte {phrase} {t} auf {spoken} stellen", f"Starte {phrase} {t} über {spoken}"]
+    # device after the name only for devices: "Timer für die Wäsche im Bad" reads as
+    # a timer named "Wäsche im Bad", so an area there is ambiguous
+    if not (F("first") or (named and dev in dict(TIMER_DEVICE_AREAS))):
+        forms += [f"Stell mir {t} {phrase} für {spoken}", f"Stell {t} {phrase} auf {spoken}",
+                  f"Starte {t} {phrase} über {spoken}"]
     if not named:   # these name no timer
         forms += [f"Timer {phrase}, {spoken}", f"{cap(spoken)} Timer {phrase}"]
     u = R.choice(forms)
@@ -2126,6 +2131,7 @@ def cases():
         ("timer:delayed", s_timer_delayed, {}), ("timer:garbled", s_timer_garbled, {}),
         ("timer:on_device", s_timer_on_device, {}),
         ("timer:on_device_named", s_timer_on_device, {"named": True}),
+        ("timer:on_device_named_first", s_timer_on_device, {"named": True, "first": True}),
         ("timer:device_unknown", s_timer_on_device, {"unknown": True}),
         ("timer:device_several", s_timer_on_device, {"several": True}),
         ("timer:status", s_timer_status, {}),
