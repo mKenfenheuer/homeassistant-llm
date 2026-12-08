@@ -721,18 +721,21 @@ class HaLlmAgentEntity(conversation.ConversationEntity,
             conversation_agent_id=self.entity_id)
 
     def _timer_devices(self) -> dict[str, list[str]]:
-        """Devices that ring timers (voice satellites, phones):
-        {device_id: [device name, area name]}."""
+        """Devices that ring timers: voice satellites and phones with a timer
+        handler, and devices with their own timer list (timer_list entity,
+        e.g. hassmic on an Echo Show): {device_id: [device name, area name]}."""
+        device_ids: set[str] = set()
         try:
             from homeassistant.components.intent.timers import TIMER_DATA
         except ImportError:
-            return {}
-        manager = self.hass.data.get(TIMER_DATA)
-        if manager is None:
-            return {}
+            TIMER_DATA = None
+        if TIMER_DATA is not None and (manager := self.hass.data.get(TIMER_DATA)) is not None:
+            device_ids |= set(manager.handlers)
+        device_ids |= {e.device_id for e in er.async_get(self.hass).entities.values()
+                       if e.domain == "timer_list" and e.device_id and not e.disabled_by}
         dev_reg, area_reg = dr.async_get(self.hass), ar.async_get(self.hass)
         out: dict[str, list[str]] = {}
-        for device_id in manager.handlers:
+        for device_id in device_ids:
             if (dev := dev_reg.async_get(device_id)) is None:
                 continue
             names = [dev.name_by_user or dev.name or ""]
