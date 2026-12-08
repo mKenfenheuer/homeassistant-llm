@@ -1648,9 +1648,10 @@ def s_timer_on_device(h, loc):
     if not named:   # these name no timer
         forms += [f"Timer {phrase}, {spoken}", f"{cap(spoken)} Timer {phrase}"]
     u = R.choice(forms)
-    args = {"action": "start", **dur_args(hh, m, s), "device": dev}
-    if named:
-        args["name"] = name
+    # name before device, in the same place as in every named timer: with
+    # device first, v32/v33 closed the call after device and lost the name
+    args = {"action": "start", **dur_args(hh, m, s), **({"name": name} if named else {}),
+            "device": dev}
     dur = S.fmt_duration(hh, m, s, LANG)
     msgs = base_msgs(h, loc) + [user(u)]
     if F("unknown"):
