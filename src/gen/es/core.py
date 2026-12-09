@@ -210,11 +210,45 @@ _ROOMS = [
     ("Cuarto de servicio", "m", ["cuarto_servicio", "utility_room"]),
     ("Taller", "m", ["taller", "workshop"]),
     ("Porche", "m", ["porche", "carport"]),
+    # German v29 lost "Luftfeuchte am Rack" when the sensor sat in an area it
+    # never saw ("Kammer"): less common area names, none of the acceptance house's
+    ("Recibidor", "m", ["recibidor", "hall"]),
+    ("Cocina comedor", "f", ["cocina_comedor", "kitchen_living"]),
+    ("Sala de estar", "f", ["sala_estar", "sitting_room"]),
+    ("Cuarto de plancha", "m", ["cuarto_plancha", "ironing_room"]),
+    ("Cuarto de hobbies", "m", ["cuarto_hobbies", "hobby_room"]),
+    ("Sala de música", "f", ["sala_musica", "music_room"]),
+    ("Sala de juegos", "f", ["sala_juegos", "playroom"]),
+    ("Gimnasio", "m", ["gimnasio", "gym"]),
+    ("Bodega", "f", ["bodega", "wine_cellar"]),
+    ("Despensa", "f", ["despensa", "pantry"]),
+    ("Cuarto de costura", "m", ["cuarto_costura", "sewing_room"]),
+    ("Biblioteca", "f", ["biblioteca", "reading_room"]),
+    ("Baño de invitados", "m", ["bano_invitados", "guest_bath"]),
+    ("Sala de servidores", "f", ["sala_servidores", "server_room"]),
+    ("Habitación juvenil", "f", ["habitacion_juvenil", "teen_room"]),
+    ("Habitación del bebé", "f", ["habitacion_bebe", "nursery"]),
+    ("Altillo", "m", ["altillo", "loft"]),
+    ("Buhardilla", "f", ["buhardilla", "attic_room"]),
+    ("Pasillo del sótano", "m", ["pasillo_sotano", "basement_hall"]),
+    ("Zona de sauna", "f", ["zona_sauna", "sauna_area"]),
+    ("Galería", "f", ["galeria", "gallery"]),
+    ("Habitación de Lucía", "f", ["lucia", "habitacion_lucia"]),
+    ("Cuarto de Pablo", "m", ["pablo", "cuarto_pablo"]),
+    ("Habitación de Sofía", "f", ["sofia", "habitacion_sofia"]),
+    ("Estudio", "m", ["estudio", "studio"]),
+    ("Patio interior", "m", ["patio_interior", "courtyard"]),
+    ("Azotea", "f", ["azotea", "roof_terrace"]),
+    ("Patio trasero", "m", ["patio_trasero", "backyard"]),
+    ("Huerto", "m", ["huerto", "vegetable_garden"]),
+    ("Solárium", "m", ["solarium", "sun_deck"]),
 ]
+N_BASE_ROOMS = 30
 # (name, "en el salón", "del salón", slugs, gender)
 ROOMS = [(n, f"en {ART[g]} {low(n)}", de(f"{ART[g]} {low(n)}"), sl, g) for n, g, sl in _ROOMS]
 ROOM_BY_NAME = {r[0]: r for r in ROOMS}
-OUTDOOR = ("Jardín", "Terraza", "Balcón", "Exterior", "Patio", "Porche")
+OUTDOOR = ("Jardín", "Terraza", "Balcón", "Exterior", "Patio", "Porche",
+           "Patio interior", "Azotea", "Patio trasero", "Huerto", "Solárium")
 UTILITY = ("Trastero", "Sala de calderas", "Cuarto de lavado", "Cuarto de servicio",
            "Taller", "Sótano", "Desván", "Garaje", "Lavadero")
 INDOOR = [r[0] for r in ROOMS if r[0] not in OUTDOOR + ("Garaje",)]
@@ -326,6 +360,72 @@ def voice_media_name():
                      f"Atom Echo {hx[:6]} Media Player"])
 
 
+# a humidity sensor at a thing, not a room: (word, phrase as asked)
+HUMIDITY_SPOTS = [("Armario del servidor", "en el armario del servidor"), ("Acuario", "en el acuario"),
+                  ("Terrario", "en el terrario"), ("Humidor", "en el humidor"),
+                  ("Invernadero", "en el invernadero"), ("Botellero", "en el botellero"),
+                  ("Banco de trabajo", "en el banco de trabajo"), ("Armario ropero", "en el armario ropero"),
+                  ("Caja de filamento", "en la caja de filamento"), ("Piano", "junto al piano"),
+                  ("Librería", "en la librería"), ("Cambiador", "en el cambiador"),
+                  ("Armario de red", "en el armario de red"), ("Vitrina", "en la vitrina"),
+                  ("Cuna", "en la cuna"), ("Funda de la guitarra", "en la funda de la guitarra"),
+                  ("Estantería de plantas", "en la estantería de plantas"),
+                  ("Incubadora", "en la incubadora"), ("Caja fuerte", "en la caja fuerte"),
+                  ("Leñera", "en la leñera"), ("Estantería del sótano", "en la estantería del sótano"),
+                  ("Escritorio", "en el escritorio"),
+                  ("Servidor", "en el servidor"), ("NAS", "en el NAS"), ("Homelab", "en el homelab"),
+                  ("Cuadro eléctrico", "en el cuadro eléctrico"),
+                  ("Armario del contador", "en el armario del contador"),
+                  ("Cama", "en la cama"), ("Sofá", "en el sofá"), ("Alféizar", "en el alféizar"),
+                  ("Chimenea", "junto a la chimenea"), ("Caldera", "en la caldera"),
+                  ("Nevera de bebidas", "en la nevera de bebidas"), ("Bonsái", "en el bonsái"),
+                  ("Orquídeas", "en las orquídeas"), ("Zapatero", "en el zapatero"),
+                  ("Canapé", "en el canapé"), ("Armario de herramientas", "en el armario de herramientas")]
+# German v27 still read "Luftfeuchte am Rack" from another sensor: it knew
+# the ~40 spot words above by heart but did not match an unknown one to its
+# name. Many more words, short loanwords among them, and made-up words that
+# can only be matched by copying ("Rack" itself stays out as a test). No
+# room-like words (bodega, despensa): those are areas.
+SPOT_WORDS_M = ["Armario", "Mostrador", "Frigorífico", "Router", "Switch", "Pi", "Raspberry",
+                "Servidor 2", "Tanque", "Silo", "Estanque", "Armario colgante", "Baúl",
+                "Contenedor", "Búnker", "Gallinero", "Horno de pizza", "Ahumador", "Escritorio 2",
+                "Mueble bar", "Botiquín", "Archivador", "Tocadiscos", "Contrabajo", "Bancal",
+                "Semillero", "Deshidratador", "Congelador", "Fermentador", "Secadero",
+                "Terrario 2", "Tendedero", "Desk", "Stack", "Cluster", "Mini-PC", "NUC",
+                "Ordenador", "PC", "Tower", "Módem", "Arcón", "Barril", "Tonel", "Depósito",
+                "Aparador", "Vivario", "Hormiguero", "Piano 2", "Violonchelo", "Portátil",
+                "Patch panel", "Columpio", "Cajón", "Mueble TV", "Tambor"]
+SPOT_WORDS_F = ["Caja", "Cesta", "Cómoda", "Vitrina 2", "Cisterna", "Nevera portátil",
+                "Caja de puros", "Vermicompostera", "Cajonera", "Hamaca", "Guitarra", "Arpa",
+                "Viola", "Barra", "Consola", "Bomba de calor", "Batería de casa",
+                "Instalación solar", "Caseta", "Casita del árbol", "Tienda de campaña", "Jaula",
+                "Jaula del hámster", "Pajarera", "Especiera", "Zapatera", "Mesa de mezclas",
+                "Litera", "Cuna 2", "Panera", "Conejera", "Nevera", "Torre", "Mesa"]
+PSEUDO_SYL = ["ka", "lo", "ri", "tra", "ben", "mo", "zu", "fel", "dor", "ix", "an", "vo",
+              "que", "plu", "ger", "nim", "ta", "ro", "ven", "sa", "bri", "con", "el", "us"]
+
+
+def spot_word():
+    """(word, phrase) for a spot sensor: a known spot, a new word or a
+    made-up one ("Kalotra", "en el Kalotra")."""
+    r = R.random()
+    if r < 0.35:
+        return R.choice(HUMIDITY_SPOTS)
+    if r < 0.7:
+        g = R.choice("mmf")
+        w = R.choice(SPOT_WORDS_M if g == "m" else SPOT_WORDS_F)
+        # a common noun in the sentence ("en el violonchelo"), the name keeps
+        # its capital ("Violonchelo Humedad")
+        w2 = low(w)
+        return w, R.choice([f"en {ART[g]} {w2}", f"en {ART[g]} {w2}",
+                            f"junto a la {w2}" if g == "f" else f"junto al {w2}"])
+    # made-up words read like names and keep their capital
+    w = "".join(R.choice(PSEUDO_SYL) for _ in range(R.choice([2, 2, 3]))).capitalize()
+    if R.random() < 0.25:
+        w = w.upper()[:R.choice([2, 3, 4])]
+    return w, R.choice([f"en el {w}", f"en el {w}", f"junto al {w}"])
+
+
 BRAND_VACUUM = ["S8 MaxV Ultra", "Roborock S7", "Dreame L10s", "Roomba i7",
                 "Deebot X1", "Valetudo"]
 MOWERS = ["Automower", "Robomow", "Gardena Sileno", "Worx Landroid", "Navimow"]
@@ -417,8 +517,17 @@ class House:
                     "shellydimmer2_3c8a1fe0", "0x00158d000", "zigbee2mqtt_0x84fd27fffe",
                     "lumi_lumi_sensor_magnet_aq2_00158d", "tz3000_ji4araar_ts0001_"])
         self.english_ids = R.random() < 0.4
-        n_rooms = max(2, min(len(ROOMS) - 4, size // 4 + R.randint(-1, 2)))
-        names = R.sample([r[0] for r in ROOMS if r[0] != "Cuarto de baño"], n_rooms)
+        base = [r[0] for r in ROOMS[:N_BASE_ROOMS] if r[0] != "Cuarto de baño"]
+        n_rooms = max(2, min(len(base) - 3, size // 4 + R.randint(-1, 2)))
+        names = R.sample(base, n_rooms)
+        # 0-3 less common areas in place of ordinary ones
+        rare = [r[0] for r in ROOMS[N_BASE_ROOMS:]]
+        for _ in range(R.choice([0, 1, 1, 2, 3])):
+            spare = [i for i, n in enumerate(names)
+                     if n not in ("Salón", "Cocina", "Dormitorio", "Baño")]
+            new = [n for n in rare if n not in names]
+            if spare and new:
+                names[R.choice(spare)] = R.choice(new)
         if "Baño" in names and R.random() < 0.4:
             names[names.index("Baño")] = "Cuarto de baño"
         self.rooms = names
@@ -489,6 +598,118 @@ class House:
                      attrs={"volume_level": R.choice([0.3, 0.5, 0.7])})
         e.voice = True
         return e
+
+    def add_spot_humidity(self, room):
+        spot, prep = spot_word()
+        if [e for e in self.ents if e.attrs.get("_spot") == prep]:
+            return None
+        return self.add("sensor", room, "Humedad", "f", ["humidity", slugify(spot)],
+                        name=R.choice([f"{spot} Humedad", f"Humedad {spot}",
+                                       f"{spot} Humidity", f"Higrómetro {spot}"]),
+                        state=str(R.randint(30, 75)),
+                        attrs={"device_class": "humidity", "unit_of_measurement": "%",
+                               "_spot": prep})
+
+    def add_device_humidity(self):
+        """A device that measures humidity by itself and is named after the
+        device, not a spot: "CFS Humidity" (filament box of a 3D printer),
+        "4C21 9A0B Humidity". German v30 answered "Luftfeuchte am Rack" with
+        such a sensor from another room."""
+        r = R.random()
+        if r < 0.4:
+            name = R.choice(["CFS", "ACE 2", "AMS", "AMS Lite", "Dryer Box", "Sunlu S4",
+                             "Eibos", "Polybox", "Deshumidificador", "Comedes", "Meaco",
+                             "Trotec TTK", "Ecoflow Wave", "Climatizador", "Incubadora"])
+            slug = slugify(name)
+        else:
+            hx = "".join(R.choice("0123456789ABCDEF") for _ in range(8))
+            name = f"{hx[:4]} {hx[4:]}" if r < 0.7 else f"TH {hx[:4]}"
+            slug = name.lower().replace(" ", "_")
+        name = R.choice([f"{name} Humidity", f"{name} Humidity", f"{name} Humedad"])
+        eid = f"sensor.{slug}_humidity"
+        if eid in self.used_ids or name in self.used_names:
+            return None
+        room = R.choice(self.rooms) if R.random() < 0.8 else None
+        e = Ent(eid, name, room, "sensor", "Humedad", "f", str(R.randint(15, 60)),
+                {"device_class": "humidity", "unit_of_measurement": "%", "_device": True})
+        self.used_ids.add(eid)
+        self.used_names.add(name)
+        self.ents.append(e)
+        return e
+
+    def add_room_group(self, room):
+        """A group of a room's covers ("Persianas Salón", "Persianas salón y
+        comedor") next to its members, as many installs have it."""
+        if self.room_group("cover", room) or len(self.of("cover", room, plain=True)) < 2:
+            return None
+        word, wg = R.choice([("Persianas", "fp"), ("Estores", "mp"), ("Venecianas", "fp"),
+                             ("Persianas", "fp")])
+        names = [f"{word} {room}", f"{room} {word}", f"{word} {de_room(room)}",
+                 f"{'Todos los' if wg == 'mp' else 'Todas las'} {low(word)} {de_room(room)}"]
+        others = [r for r in TWO_COVER_ROOMS if r != room]
+        if room in TWO_COVER_ROOMS and others:
+            names.append(f"{word} {low(room)} y {low(R.choice(others))}")
+        name = R.choice(names)
+        if name in self.used_names:
+            return None
+        st = R.choice(["open", "closed"])
+        return self.add("cover", room, "__roomgroup__", wg,
+                        [slugify(word), "covers"],
+                        name=name, state=st,
+                        attrs={"current_position": 100 if st == "open" else 0})
+
+    def add_weather_station(self):
+        """One weather station, two humidity sensors with a shared id prefix:
+        sensor.gw2000a_humidity outside, sensor.gw2000a_indoor_humidity at a
+        spot inside. German v25/v26 answered "Luftfeuchte am Rack" (Rack
+        Luftfeuchte, gw2000a_indoor_humidity) with the shorter id of the
+        loggia sensor."""
+        dev = R.choice(["gw2000a", "gw1100a", "gw2000b", "ws3900", "hp2560", "wh2650",
+                        "ecowitt", "netatmo", "ws90", "gw3000"])
+        if any(e.eid.startswith(f"sensor.{dev}_") for e in self.ents):
+            return None
+        indoor = [r for r in self.rooms if r not in OUTDOOR]
+        if not indoor:
+            return None
+        outdoor = [r for r in self.rooms if r in OUTDOOR]
+        if outdoor and R.random() < 0.7:
+            oroom = R.choice(outdoor)
+            oname, oprep = oroom, ROOM_BY_NAME[oroom][1]
+        else:
+            oroom = None
+            oname, oprep = R.choice([("Exterior", "fuera"), ("Fuera", "fuera"),
+                                     ("Estación meteorológica", "en la estación meteorológica"),
+                                     ("Jardín", "en el jardín"), ("Tejado", "en el tejado")])
+        iroom = R.choice(indoor)
+        spot, iprep = spot_word() if R.random() < 0.8 else (iroom, ROOM_BY_NAME[iroom][1])
+        if spot == iroom and [x for x in self.of("sensor", iroom)
+                              if x.attrs.get("device_class") == "humidity"]:
+            return None       # two humidity sensors would answer "en el salón"
+        if [e for e in self.ents if e.attrs.get("_spot") in (oprep, iprep)] or \
+                {f"{oname} Humedad", f"{spot} Humedad"} & self.used_names:
+            return None
+        made = []
+        for eid, room, name, prep, kind, val in (
+                (f"{dev}_humidity", oroom, f"{oname} Humedad", oprep, "humidity",
+                 R.randint(40, 98)),
+                (f"{dev}_indoor_humidity", iroom, f"{spot} Humedad", iprep, "humidity",
+                 R.randint(30, 70)),
+                (f"{dev}_outdoor_temperature", oroom, f"{oname} Temperatura", None,
+                 "temperature", round(R.uniform(-5, 30), 1)),
+                (f"{dev}_indoor_temperature", iroom, f"{spot} Temperatura", None,
+                 "temperature", round(R.uniform(17, 30), 1))):
+            unit = "%" if kind == "humidity" else "°C"
+            e = Ent(f"sensor.{eid}", name, room, "sensor",
+                    "Humedad" if kind == "humidity" else "Temperatura", "f", str(val),
+                    {"device_class": kind, "unit_of_measurement": unit,
+                     **({"_spot": prep, "_station": True} if prep else {})})
+            if kind == "temperature" and R.random() < 0.5:
+                continue
+            self.used_ids.add(e.eid)
+            self.used_names.add(name)
+            self.ents.append(e)
+            made.append(e)
+        return made
 
     def _populate(self, size: int):
         for room in self.rooms:
@@ -610,6 +831,17 @@ class House:
                          state=str(R.randint(35, 70)),
                          attrs={"device_class": "humidity",
                                 "unit_of_measurement": "%"})
+            if not outdoor and R.random() < 0.15:
+                # a sensor at a thing, not a room: asked for by that thing
+                self.add_spot_humidity(room)
+            if not outdoor and R.random() < 0.2:
+                # presence radar per room ("¿Hay alguien en el baño?"); German
+                # v20 read the windows
+                self.add("binary_sensor", room, "Presencia", "f", ["presence"],
+                         name=R.choice([f"Presencia {room}", f"{room} Presence",
+                                        f"Ocupación {room}", f"{room} Presencia"]),
+                         state=R.choice(["on", "off"]),
+                         attrs={"device_class": R.choice(["occupancy", "presence"])})
             if not outdoor and R.random() < 0.35:
                 self.add("binary_sensor", room, "Ventana", "f",
                          ["ventana", "window"],
@@ -859,6 +1091,12 @@ class House:
             self.add("cover", None, "__group__", "fp", ["todas_las_persianas", "all_covers"],
                      name=R.choice(["Todas las persianas", "Persianas casa", "Todas las persianas"]),
                      state=R.choice(["open", "closed"]))
+        if R.random() < 0.1:
+            self.add_weather_station()
+        # room groups of covers next to their members
+        for room in self.rooms:
+            if R.random() < 0.15:
+                self.add_room_group(room)
         # floor groups: "Persianas planta alta", "Luces P1"; "las persianas de
         # la planta alta" names the group, there is no area "Planta alta"
         if R.random() < 0.35:
@@ -950,9 +1188,13 @@ class House:
         """Entities of a domain (never group entities). plain=True also drops
         covers that are not window covers (awning, garage door)."""
         return [e for e in self.ents if e.domain == domain
-                and e.label != "__group__"
+                and e.label not in ("__group__", "__roomgroup__")
                 and not (plain and e.label in NO_GROUP_COVERS)
                 and (room == "*" or e.area == room)]
+
+    def room_group(self, domain, room):
+        return next((e for e in self.ents if e.domain == domain and e.area == room
+                     and e.label == "__roomgroup__"), None)
 
     def group(self, domain):
         return next((e for e in self.ents if e.domain == domain
@@ -1204,6 +1446,13 @@ def vary(text: str) -> str:
         i = R.randrange(1, min(4, len(words)))
         filler = R.choice(["eh", "ehm", words[i - 1]])
         return " ".join(words[:i] + [filler] + words[i:])
+    if r < 0.27 and len(words) > 3:
+        # a word heard twice further back, next to a name or search term:
+        # German "Ist die Playlist Playlist Rock Anthems ..." searched "Playlist
+        # Rock Anthems" (v33-v35); the repeat never belongs to an argument
+        i = R.randrange(3, len(words))
+        if words[i - 1][-1:].isalpha():
+            return " ".join(words[:i] + [words[i - 1]] + words[i:])
     return text
 
 
@@ -1230,11 +1479,25 @@ def pick_target(h: House, domain, location=None, group_ok=True):
     ents = h.of(domain, plain=plain)
     if not ents:
         return None
+    if FORCE.get("room_group") and domain == "cover":
+        # German v25 sent "die Rollläden im Wohnzimmer" to the room group and
+        # its members at once: a room group replaces the members
+        rooms = [r for r in h.rooms if h.room_group(domain, r)] or \
+            [r for r in h.rooms if len(h.of(domain, r, plain=True)) >= 2]
+        if not rooms:
+            return None
+        room = location if location in rooms and R.random() < 0.4 else R.choice(rooms)
+        grp = h.room_group(domain, room) or h.add_room_group(room)
+        if grp is None:
+            return None
+        return ref_room_group(domain, room, [grp], location)
     if group_ok and domain in GROUP and R.random() < 0.35:
         rooms = [r for r in h.rooms if h.of(domain, r, plain=plain)]
         if rooms:
             room = location if location in rooms and R.random() < 0.6 else R.choice(rooms)
-            return ref_room_group(domain, room, h.of(domain, room, plain=plain), location)
+            grp = h.room_group(domain, room)
+            return ref_room_group(domain, room, [grp] if grp else h.of(domain, room, plain=plain),
+                                  location)
     return ref_single(h, R.choice(ents))
 
 
@@ -1836,7 +2099,15 @@ def i_vacuum(h, loc):
                          f"Que vuelva {n} a la base"])
         return user, [action("vacuum.return_to_base", [e])], \
             f"{cap(the(e))} vuelve a la base de carga."
-    user = R.choice([f"Pausa {n}", f"Para {n}", f"Detén {n}"])
+    # a player in the same room: German "Pausiere S8 MaxV Ultra" paused the
+    # soundbar next to it (v33-v35); the name decides, not the verb
+    rooms = [p.area for p in h.of("media_player") if p.area]
+    if rooms and R.random() < 0.6:
+        e.area = R.choice(rooms)
+    if R.random() < 0.5:
+        n = e.name
+    user = R.choice([f"Pausa {n}", f"Para {n}", f"Detén {n}", f"Pon en pausa {n}",
+                     f"Pon {n} en pausa"])
     return user, [action("vacuum.pause", [e])], f"{cap(the(e))} está en pausa."
 
 
@@ -1970,6 +2241,35 @@ def pick_command(h, loc):
     return None
 
 
+# Services that are only one branch of a broad intent (stopping a cover is 8 %
+# of i_cover) get a case of their own, so every service gets the same share.
+# German v20 ignored "Schalte die Klimaanlage ein" and "Schalte den
+# Urlaubsmodus ein".
+SERVICE_CASES = [
+    ("cover.stop_cover", i_cover), ("cover.set_cover_position", i_cover),
+    ("media_player.turn_on", i_media), ("media_player.turn_off", i_media),
+    ("media_player.volume_set", i_media),
+    # German v22: "Dreh den Fernseher auf" switched the TV on
+    ("media_player.volume_up", i_media),
+    ("vacuum.start", i_vacuum), ("vacuum.return_to_base", i_vacuum), ("vacuum.pause", i_vacuum),
+    ("lawn_mower.dock", i_mower), ("lawn_mower.pause", i_mower),
+    ("script.turn_on", i_scene),
+    ("alarm_control_panel.alarm_arm_night", i_alarm), ("alarm_control_panel.alarm_disarm", i_alarm),
+    ("input_boolean.turn_on", i_toggle), ("input_boolean.turn_off", i_toggle),
+    ("climate.turn_on", i_climate), ("climate.turn_off", i_climate),
+    ("lock.unlock", i_lock), ("valve.close_valve", i_valve),
+]
+
+
+def pick_service(h, loc):
+    """A command of the intent FORCE["svc_intent"] that uses FORCE["svc"]."""
+    for _ in range(60):
+        out = FORCE["svc_intent"](h, loc)
+        if out and len(out[1]) == 1 and out[1][0]["service"] == FORCE["svc"]:
+            return out
+    return None
+
+
 # --------------------------------------------------------------------------
 # sample categories
 # --------------------------------------------------------------------------
@@ -1978,7 +2278,7 @@ def base_msgs(h, loc):
 
 
 def s_command(h, loc):
-    out = pick_command(h, loc)
+    out = pick_service(h, loc) if FORCE.get("svc") else pick_command(h, loc)
     if not out:
         return None
     user, actions, conf = out
@@ -2082,6 +2382,13 @@ def _state(e: Ent, g=None):
 ON_WORDS = {"on", "off", "open", "closed"}
 
 
+def presence_sensors(h):
+    """One presence sensor per room (a second one makes the question unclear)."""
+    out = [e for e in h.of("binary_sensor") if e.attrs.get("device_class")
+           in ("occupancy", "presence") and e.area and e.state != "unavailable"]
+    return [e for e in out if sum(x.area == e.area for x in out) == 1]
+
+
 def s_question(h, loc):
     """State question -> get_state -> grounded Spanish answer."""
     kinds = []
@@ -2116,6 +2423,38 @@ def s_question(h, loc):
         kinds += ["media"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"]:
         kinds += ["humidity"]
+    if presence_sensors(h):
+        kinds += ["presence"]
+    if FORCE.get("qkind") == "humidity_spot":
+        # German v24 answered "Luftfeuchte am Rack" from the loggia: spot
+        # sensors were one humidity sensor among several in 15% of the houses
+        indoor = [r for r in h.rooms if r not in OUTDOOR]
+        if not indoor:
+            return None
+        if not [e for e in h.of("sensor") if e.attrs.get("_spot")]:
+            h.add_spot_humidity(R.choice(indoor))
+        # German v25 still took "Luftfeuchte am Rack" from "Loggia Luftfeuchte":
+        # more spot sensors and room sensors named the same way, only the name tells
+        for _ in range(R.choice([0, 1, 1, 2])):
+            h.add_spot_humidity(R.choice(indoor))
+        if FORCE.get("station"):
+            if not h.add_weather_station():
+                return None
+        elif R.random() < 0.7:
+            h.add_weather_station()
+        for _ in range(R.choice([0, 1, 1, 2] if FORCE.get("station") else [0, 0, 1, 2])):
+            h.add_device_humidity()
+        for room in R.sample(h.rooms, min(len(h.rooms), R.choice([1, 1, 2]))):
+            if [x for x in h.of("sensor", room) if x.attrs.get("device_class") == "humidity"]:
+                continue
+            name = R.choice([f"{room} Humedad", f"Humedad {room}",
+                             f"{room} Humidity", f"Higrómetro {room}"])
+            if name not in h.used_names:
+                h.add("sensor", room, "Humedad", "f", ["humidity", "humedad"],
+                      name=name, state=str(R.randint(30, 95)),
+                      attrs={"device_class": "humidity", "unit_of_measurement": "%"})
+        if [e for e in h.of("sensor") if e.attrs.get("_spot")]:
+            kinds += ["humidity_spot"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") == "power"]:
         kinds += ["power"]
     if [e for e in h.of("sensor") if e.attrs.get("device_class") in ("moisture", "battery")]:
@@ -2165,9 +2504,11 @@ def s_question(h, loc):
     elif kind == "temp":
         e = R.choice(temps)
         val = es_num(float(e.state))
-        if e.area is None or e.area in OUTDOOR or e.label != "Temperatura":
+        twin = [x for x in temps if x is not e and x.area == e.area and x.label == "Temperatura"]
+        if e.area is None or e.area in OUTDOOR or e.label != "Temperatura" or twin:
             # a sensor without area is not automatically outside, and a printer
-            # bed or a freezer does not tell how warm the room is
+            # bed or a freezer does not tell how warm the room is; with two room
+            # sensors "¿Qué temperatura hace en el aseo?" has no single answer
             user = R.choice([f"¿Qué marca {e.name}?", f"¿Cuántos grados marca {e.name}?"])
             ans = f"{e.name} marca {val} grados."
         else:
@@ -2177,13 +2518,45 @@ def s_question(h, loc):
             ans = R.choice([f"{cap(en)} hay {val} grados.",
                             f"La temperatura {en} es de {val} grados."])
         ids, must = [e], [val]
-    elif kind == "humidity":
-        e = R.choice([e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"])
-        en = en_room(e.area) if e.area else ""
-        user = R.choice([f"¿Qué humedad hay {en}?",
-                         f"¿Cuánta humedad hay {en}?"]).replace(" ?", "?")
+    elif kind in ("humidity", "humidity_spot"):
+        cands = [e for e in h.of("sensor") if e.attrs.get("device_class") == "humidity"
+                 and (kind == "humidity" or e.attrs.get("_spot")) and not e.attrs.get("_device")]
+        station = [e for e in cands if e.attrs.get("_station")]
+        if FORCE.get("station"):
+            inner = [x for x in station if "_indoor_" in x.eid]
+            e = R.choice(inner if inner and R.random() < 0.85 else station)
+        elif station and kind == "humidity_spot" and R.random() < 0.7:
+            # mostly the indoor sensor: its id only extends the outdoor one
+            inner = [x for x in station if "_indoor_" in x.eid]
+            e = R.choice(inner if inner and R.random() < 0.7 else station)
+        else:
+            e = R.choice(cands)
+        en = e.attrs.get("_spot") or (en_room(e.area) if e.area in ROOM_BY_NAME else "")
+        if not e.attrs.get("_spot") and [x for x in h.of("sensor", e.area)
+                                         if x.attrs.get("_spot")]:
+            return None       # the room also holds a spot sensor: room words are unclear
+        user = R.choice([f"¿Qué humedad hay {en}?", f"¿Cuánta humedad hay {en}?",
+                         f"¿Cuál es la humedad {en}?", f"¿Humedad {en}?",
+                         f"¿Qué humedad tenemos {en}?",
+                         f"¿Cómo está la humedad {en}?"]).replace(" ?", "?").replace("  ", " ")
         ans = f"La humedad {en} es del {e.state} %.".replace("  ", " ")
         ids, must = [e], [e.state]
+    elif kind == "presence":
+        e = R.choice(presence_sensors(h))
+        en = en_room(e.area)
+        rg = ROOM_BY_NAME[e.area][4]
+        user = R.choice([f"¿Hay alguien {en}?", f"¿Hay alguien {en} ahora mismo?",
+                         f"¿Hay alguien ahora {en}?", f"¿Queda alguien {en}?",
+                         f"¿Hay gente {en}?", f"¿Se ha quedado alguien {en}?",
+                         f"¿Está {agr('ocupado', rg)} {ART[rg]} {low(e.area)}?",
+                         f"¿Sigue habiendo alguien {en}?"])
+        if e.state == "on":
+            ans = R.choice([f"Sí, {en} hay alguien ahora mismo.", f"Sí, hay alguien {en}."])
+            must = ["alguien"]
+        else:
+            ans = R.choice([f"No, {en} no hay nadie ahora mismo.", f"No, no hay nadie {en}."])
+            must = ["nadie"]
+        ids = [e]
     elif kind == "generic":
         e = R.choice([e for e in h.of("sensor")
                       if e.attrs.get("device_class") in ("moisture", "battery")])
@@ -2726,9 +3099,10 @@ CHAT = [
      ["Lo siento, no tengo previsión del tiempo. Pero puedo decirte lo que miden ahora "
       "tus sensores."]),
     (["Buenas noches"], ["Buenas noches. ¿Quieres que apague algo más?", "Buenas noches."]),
-    # HassNevermind: nothing to do
+    # HassNevermind: nothing to do. "Mejor no" is not here: after an action
+    # it takes the action back (turn_undo), and the history may end in one
     (["Olvídalo", "Cancelar", "Déjalo", "Nada", "Da igual", "Ah, nada",
-      "Mejor no", "Ya está solucionado", "Olvídalo, de verdad", "No, nada",
+      "Ya está solucionado", "Olvídalo, de verdad", "No, nada",
       "No he dicho nada", "Está bien, déjalo", "No, déjalo"],
      ["Vale.", "De acuerdo.", "Vale, entonces no."]),
 ]
@@ -2753,22 +3127,57 @@ NOISE_TALK = [
     "y entonces me dijo que mañana no viene", "Sí, claro, eso es lo que digo yo",
     "Ayer estaba buenísimo", "No sé si nos va a dar tiempo",
     "porque el autobús volvía a llegar tarde", "Tenemos que ir a comprar, creo",
-    "No, el otro", "¿Has visto eso?", "¿En serio?", "Eso es una tontería",
-    "Luego te llamo", "¿Dónde has dejado mis llaves?", "Venga, vámonos ya",
+    "¿Has visto eso?", "¿En serio?", "Eso es una tontería",
+    "Luego te llamo", "¿Dónde has dejado mis llaves?",
     "La película fue bastante aburrida", "Mamá, ¿cuándo comemos?",
-    "Deja de molestar a tu hermano", "¿Y qué te dijo el médico?",
-    "Hoy no me apetece nada cocinar", "Mejor lo hablamos mañana",
-    "Eso, y luego nos volvimos a casa", "Un momento, ahora voy",
+    "¿Y qué te dijo el médico?",
+    "Hoy no me apetece nada cocinar", "Eso, y luego nos volvimos a casa", "Un momento, ahora voy",
     "Ayer la luz del pasillo estuvo encendida toda la noche", "La calefacción de la abuela está rota",
     "Deberíamos comprar una tele nueva", "La persiana se vuelve a atascar, dice papá",
     "La música de ayer me gustó más", "Dicen que el fin de semana va a hacer bueno",
     "¿Ha llamado ya Pablo?", "Creo que no llega hasta las ocho", "Eso es carísimo",
     "Cariño, ¿has recogido el correo?", "Que no, que así está bien", "Anda ya, ¿de verdad?",
     "¿Qué tal el trabajo hoy?", "Mañana tengo que madrugar", "Es increíble, tío",
-    "Y entonces, y entonces se fue sin decir nada", "Sí, sí, ahora lo hago",
-    "Ya te dije que eso no funciona", "Hay que sacar al perro",
+    "Y entonces, y entonces se fue sin decir nada", "Ya te dije que eso no funciona",
+    "Hay que sacar al perro",
     "En la cocina huele raro", "¿Has vaciado ya el lavavajillas?",
     "Esta noche hay fútbol", "Por fin se han dormido los niños", "¿Qué tal estás?",
+    # German v21: more talk, so the case keeps its full share without repeats
+    "¿Has hablado ya con tu hermana?", "El vecino ha vuelto a aparcar donde no debe",
+    "Se me ha olvidado comprar leche", "Mañana tengo que ir al dentista",
+    "¿Te acuerdas de cómo se llamaba el restaurante?", "El gato está otra vez en el sofá",
+    "Creo que el paquete no llega hasta el lunes", "¿A qué hora empieza el concierto?",
+    "La presentación salió muy bien", "Hoy estoy agotado",
+    "El bizcocho ha subido un montón en el horno", "El fin de semana fuimos al zoo",
+    "¿Ha dado señales de vida Lucía?", "El coche tiene que ir al taller la semana que viene",
+    "La lavadora hizo mucho ruido ayer", "Ya casi me he terminado el libro",
+    "¿Hoy vuelves más tarde a casa?", "El abuelo cumplió años ayer",
+    "El partido acabó en empate", "La serie nueva me tiene enganchado",
+    "¿Por dónde íbamos?", "Cancelaron el tren, así que fui andando",
+    "Ayer la luz de la escalera del portal estaba fundida otra vez",
+    "La calefacción de la oficina no funciona bien, dice mi jefe",
+    "La música de la tienda era horrible", "En verano podríamos ir a Italia",
+    "Hoy a mediodía he comido macarrones", "El portero viene el jueves",
+    "Me queda poca batería en el móvil", "Cuéntame, ¿qué tal las vacaciones?",
+    "Qué buena idea", "Ni idea, pregúntale a tu padre",
+    "El peque ha pintado hoy en el cole", "Ha llovido toda la noche",
+    "Todavía tengo que hacer la declaración de la renta",
+    "Habría que cortar el césped, dice la abuela",
+    "La pizza de ayer estaba mejor", "Deberíamos hacer más deporte",
+    "Ya he pagado la factura", "Me parece un buen plan",
+    "No, el sábado no tengo tiempo", "He oído que cierran la panadería",
+    "Los vecinos tienen fiesta otra vez", "Dijo que llamaría mañana",
+    "La peli empieza a las ocho, creo", "Me da igual, decide tú",
+    "¿Has visto cuánta nieve hay fuera?", "Habría que limpiar los cristales",
+    "El sofá nuevo no llega hasta marzo",
+    "Ha aprobado el examen", "¿Qué hay hoy de cena?",
+    "La tele de la abuela está altísima", "Me he dejado las llaves en el coche",
+    "Nos falta papel de regalo", "En el médico he tardado una eternidad",
+    "El perro ha estado ladrando toda la noche", "¿Te lo puedes creer?",
+    "Luego te lo cuento", "Los niños se están peleando otra vez",
+    "Uf, qué día más largo", "Creo que me estoy poniendo malo",
+    "Ayer la persiana del dormitorio chirriaba un montón",
+    "La lámpara del pasillo la eligió la abuela",
 ]
 NOISE_ASR = [
     "Subtítulos realizados por la comunidad de Amara.org", "¡Gracias por ver el video!",
@@ -2777,27 +3186,107 @@ NOISE_ASR = [
     "Subtitulado por TVE", "© BBC Mundo", "Transcripción realizada por la comunidad",
     "[Música]", "*Música*", "(Música)", "[Aplausos]", "(Risas)", "...", ".", "Mmm", "Mm-hm",
     "Eh", "Ehm", "Vale vale", "¿Eh?", "¿Qué?", "Sí", "No no", "Ah, vale",
-    "Y", "Bueno", "Pues", "Oh", "¿Hola? ¿Hola?", "Chist", "Muchas gracias a todos.",
+    "Y", "Bueno", "Pues", "Oh", "¿Hola? ¿Hola?", "Muchas gracias a todos.",
     "Dale like y suscríbete", "Eso es todo por hoy.", "Amén.", "Chao, hasta luego",
+    # German v21: more of what Whisper writes for music, TV and silence
+    "Subtítulos realizados por la comunidad de Amara.org 2019", "Subtítulos por TVE 2020",
+    "Subtitulado por Antena 3", "Subtítulos: RTVE 2021", "© RTVE 2018",
+    "Subtítulos de Carlos Gómez", "Traducción y subtítulos: Marta Ruiz",
+    "Con la colaboración de", "Gracias por su atención.",
+    "¡Hasta pronto!", "Nos vemos en el siguiente vídeo.", "Dejad un like.",
+    "Eso es todo de mi parte.", "¡Chao!", "Adiós.", "Hasta mañana.",
+    "[Música de fondo]", "[Risas]", "[Carcajadas]", "(Música de fondo)", "(Aplausos)",
+    "[Silencio]", "[inaudible]", "(inaudible)", "♪ ♪ ♪", "♪", "*Aplausos*", "*ríe*",
+    "Mmh", "Mm mm", "Eh, sí", "Ehm, sí", "Sí, sí", "Na", "Ah", "Uy", "Ay", "Vaya",
+    "Ok", "Bien", "Exacto", "Bueno, vale", "Ajá", "Ah, ya", "Mm, sí",
+    "Sí, sí, sí", "Qué va", "Madre mía", "Hala", "¿Hola?", "¿Cómo?",
+    "Subtítulos por la comunidad de Amara.org 2017", "TVE 2017", "© Antena 3 2021",
 ]
 
 
 def s_noise(h, loc):
     """Text that is not addressed to the assistant -> no tool, empty answer.
     Music of the voice device may be playing: it is not touched."""
-    users = NOISE_ASR if FORCE.get("noise") == "asr" else NOISE_TALK
+    kind = FORCE.get("noise")
+    if kind == "mix":
+        kind = R.choice(["asr", "talk"])
+    users = NOISE_ASR if kind == "asr" else NOISE_TALK
     sat = h.sat_player
-    if sat is not None and sat.state != "unavailable" and R.random() < 0.4:
+    # German v22 stopped the music on "[Stille]": a case of its own with music playing
+    if sat is not None and sat.state != "unavailable" and \
+            (FORCE.get("playing") or R.random() < 0.4):
         title, artist = R.choice([("Despacito", "Luis Fonsi"), ("Corazón espinado", "Maná"),
                                   ("Bohemian Rhapsody", "Queen")])
         sat.state = "playing"
         sat.attrs.update(media_title=title, media_artist=artist)
-    text = R.choice(users)
-    if not text.startswith(("[", "(", "*", ".")):
-        text = voice(text)
-    msgs = base_msgs(h, loc) + [{"role": "user", "content": text},
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": noise_text(users)},
                                 {"role": "assistant", "content": ""}]
     return msgs, {"cat": "chat", "gold": [], "no_history": R.random() < 0.6}
+
+
+def noise_text(users=None):
+    """A noise sentence as Whisper writes it: punctuation and case vary, but
+    no wake word, "por favor" or a tag after the verb -- those belong to
+    commands."""
+    users = users or R.choice([NOISE_TALK, NOISE_ASR])
+    text = R.choice(users)
+    if users is NOISE_TALK and R.random() < 0.3:
+        # talk to someone else in the room, by name or pet name
+        text = R.choice(["Cariño, ", "Oye, ", "Mamá, ", "Papá, ", "Bueno, ", "Ah, ", "Mira, ",
+                         "Pablo, ", "Lucía, ", "Escucha, ", "Eh, ", "Abuela, "]) + \
+            (lower_start(text) if not text.lstrip("¿¡")[1:2].isupper() else text)
+    elif users is NOISE_ASR and R.random() < 0.3:
+        # Whisper strings several fragments together
+        text = text + " " + R.choice(NOISE_ASR)
+    if text.startswith(("[", "(", "*", ".", "♪")):
+        return text
+    r = R.random()
+    if r < 0.3:
+        return unpunct(text)
+    if r < 0.4:
+        return unpunct(text).lower()
+    return text
+
+
+def unpunct(text: str) -> str:
+    """Without closing punctuation and without every '¿' / '¡' (also behind
+    an address: "Cariño, ¿has visto eso?")."""
+    return text.rstrip("?.!").replace("¿", "").replace("¡", "")
+
+
+def music_on(h):
+    """The speaker of the voice device plays music (if there is one)."""
+    sat = h.sat_player
+    if sat is not None and sat.state != "unavailable":
+        title, artist = R.choice([("Despacito", "Luis Fonsi"), ("Corazón espinado", "Maná"),
+                                  ("Bohemian Rhapsody", "Queen"), ("Hello", "Adele")])
+        sat.state = "playing"
+        sat.attrs.update(media_title=title, media_artist=artist)
+
+
+# Contrast to the noise cases: German v20 learned silence too broadly and
+# ignored "Schalte den Urlaubsmodus ein" or "Stopp" while music played. The
+# same conversation holds background talk (silent) and a real command (acted on).
+def s_noise_command(h, loc):
+    """Noise (empty answer) before or after a real command in one conversation."""
+    if R.random() < 0.5:
+        music_on(h)
+    out = s_command(h, loc)
+    if not out:
+        return None
+    msgs, meta = out
+    noise = [{"role": "user", "content": noise_text()}, {"role": "assistant", "content": ""}]
+    # half after the command: German v33-v35 played music for "[Musik]" and
+    # muted a player for talk that followed a command
+    if R.random() < 0.5:
+        return msgs[:1] + noise + msgs[1:], meta
+    return msgs + noise, {"cat": "chat", "gold": []}
+
+
+def s_command_playing(h, loc):
+    """A command while the voice device plays music: music is no reason to be silent."""
+    music_on(h)
+    return s_command(h, loc)
 
 
 # Addressed to the assistant but not understandable: an incomplete command, a
@@ -3833,7 +4322,66 @@ def history_prefix(h, loc):
 
 QKINDS = ["temp", "outdoor", "forecast", "climate", "onoff", "which_lights", "which_covers", "windows",
           "door", "car", "lock",
-          "alarm", "media", "humidity", "power", "generic", "robot_battery"]
+          "alarm", "media", "humidity", "humidity_spot", "power", "generic", "robot_battery",
+          "presence"]
+
+
+# German v21 stayed silent on clear requests that sounded like talk: "Du, ich
+# will den Sender Fritz hören", "Mir ist kalt im Gäste-WC, danke", "das Licht
+# im Dachgeschoss aus". Noise owns those surfaces (an address in front, no
+# punctuation, lower case, a statement); these cases give real commands,
+# music requests and questions the same surface, so only the content decides.
+SPOKEN_PREFIXES = ["Oye, ", "Mira, ", "Eh, ", "Bueno, ", "Ah, ", "¿Sabes qué? ", "Hey, ",
+                   "Vale, ", "A ver, ", "Oye ", "Ah, sí, ", "Venga, "]
+_SPOKEN_CASES = {}
+
+
+def spoken_surface(text: str) -> str:
+    """The user text with the surface noise sentences have (at least one change)."""
+    for _ in range(5):
+        out = text
+        if R.random() < 0.45:
+            out = R.choice(SPOKEN_PREFIXES) + (lower_start(out)
+                                                if not out.lstrip("¿¡")[1:2].isupper() else out)
+        words = out.split(" ")
+        if R.random() < 0.2 and len(words) > 2:
+            i = R.randrange(1, min(4, len(words)))
+            out = " ".join(words[:i] + [R.choice(["eh", "ehm", "mmm"])] + words[i:])
+        if R.random() < 0.15 and not out.rstrip().endswith("?"):
+            out = out.rstrip(".!") + R.choice([", gracias", " gracias", ", muchas gracias",
+                                               " por favor"])
+        r = R.random()
+        if r < 0.35:
+            out = unpunct(out)
+        elif r < 0.55:
+            out = unpunct(out).lower()
+        if out != text:
+            return out
+    return text
+
+
+def s_spoken(h, loc):
+    """A command, music request or question of another case, said the way
+    noise is said; the gold stays that of the inner case."""
+    kind = FORCE["spoken"]
+    if kind not in _SPOKEN_CASES:
+        _SPOKEN_CASES[kind] = [c for c in build_cases()
+                               if (c[0].startswith(kind + ":") or
+                                   (kind == "command" and c[0] == "relative_climate"))
+                               and c[1] is not s_spoken]
+    name, fn, force = R.choice(_SPOKEN_CASES[kind])
+    FORCE.clear()
+    FORCE.update(force)
+    out = fn(h, loc)
+    if not out:
+        return None
+    msgs, meta = out
+    if not (meta.get("gold_last", meta.get("gold"))):
+        return None
+    last = max(i for i, m in enumerate(msgs) if m["role"] == "user")
+    msgs[last] = {**msgs[last], "content": spoken_surface(msgs[last]["content"])}
+    meta["inner_case"] = name
+    return msgs, meta
 
 
 def build_cases():
@@ -3841,7 +4389,12 @@ def build_cases():
     one case per command intent, per question kind, per error/unknown
     variant and per conversation turn type."""
     cases = [(f"command:{fn.__name__}", s_command, {"intent": fn}) for fn, _ in COMMANDS]
+    cases += [(f"command:svc:{svc}", s_command, {"svc": svc, "svc_intent": fn})
+              for svc, fn in SERVICE_CASES]
+    cases += [("command:cover_room_group", s_command, {"intent": i_cover, "room_group": True})]
     cases += [(f"question:{k}", s_question, {"qkind": k}) for k in QKINDS]
+    cases += [("question:humidity_spot_station", s_question,
+               {"qkind": "humidity_spot", "station": True})]
     cases += [("compound", s_compound, {}), ("compound:question", s_compound_question, {}),
               ("relative_climate", s_relative_climate, {}),
               ("unknown:device", s_unknown, {"unknown": "device"}),
@@ -3849,6 +4402,12 @@ def build_cases():
               ("chat", s_chat, {}),
               ("noise:talk", s_noise, {"noise": "talk"}),
               ("noise:asr", s_noise, {"noise": "asr"}),
+              ("noise:command", s_noise_command, {}),
+              ("noise:playing", s_noise, {"noise": "mix", "playing": True}),
+              ("command:playing", s_command_playing, {}),
+              ("spoken:command", s_spoken, {"spoken": "command"}),
+              ("spoken:music", s_spoken, {"spoken": "music"}),
+              ("spoken:question", s_spoken, {"spoken": "question"}),
               ("unclear:fragment", s_unclear, {"unclear": "fragment"}),
               ("unclear:word", s_unclear, {"unclear": "word"}),
               ("unclear:vague", s_unclear, {"unclear": "vague"}),
@@ -3951,7 +4510,7 @@ def make_sample(case):
             meta["location"] = loc
             meta["case"] = name
             meta["verbosity"] = VERBOSITY
-            meta["groups"] = [e.eid for e in h.ents if e.label == "__group__"]
+            meta["groups"] = [e.eid for e in h.ents if e.label in ("__group__", "__roomgroup__")]
             return {"locale": LANG, "messages": msgs, "meta": meta}
     return None
 

@@ -87,7 +87,14 @@ STATIONS = ["RTL 102.5", "Radio Deejay", "Radio 105", "Rai Radio 1", "Rai Radio 
             "Rai Radio 3", "Radio Capital", "Virgin Radio", "Radio Kiss Kiss", "RDS",
             "Radio Italia", "m2o", "Radio Monte Carlo", "Radio 24", "Radio Subasio",
             "Radio Freccia", "Radio Zeta", "Radio Norba", "Radio Bruno", "Radio Sportiva",
-            "Radio Company", "R101", "Radio Montecarlo", "Radio Globo", "Radio Rock", "Radio Marte"]
+            "Radio Company", "R101", "Radio Montecarlo", "Radio Globo", "Radio Rock", "Radio Marte",
+            # bare station names: "metti Lattemiele" / "accendi Deejay" read as an
+            # unknown device (v33-v35)
+            "Lattemiele", "Kiss Kiss", "Deejay", "Capital", "Virgin", "RTL", "Easy Network",
+            "Ram Power", "Primaradio", "Discoradio", "Radio Margherita", "Radio Piterpan",
+            "Radio Sound", "Radio Birikina", "Radio Bella e Monella", "Radio Club 91",
+            "Dimensione Suono Roma", "Radio Maria", "Radio Radicale", "Radio Popolare",
+            "Radio Wow", "Radiofreccia", "Radio Italia Anni 60", "Radio Number One"]
 GENRES = ["jazz", "musica classica", "musica rock", "musica rilassante", "musica per bambini",
           "musica natalizia", "lo-fi", "musica italiana", "hip hop", "musica per dormire",
           "musica per cucinare", "successi anni Ottanta", "musica pop", "musica per meditare"]
@@ -433,13 +440,14 @@ def music_request():
         # "Radio Deejay" is the whole name: never "la radio Radio Deejay", and
         # the query keeps "Radio" (v19 searched "Bob" for "Radio Bob")
         if "radio" in s.lower():
-            u = R.choice([f"Metti {s}", f"Accendi {s}", f"Voglio ascoltare {s}",
+            u = R.choice([f"Metti {s}", f"Metti {s}", f"Accendi {s}", f"Voglio ascoltare {s}",
                           f"Metti la stazione {s}", f"Fai partire {s}", f"Sintonizzati su {s}"])
         else:
             u = R.choice([f"Metti la radio {s}", f"Sintonizza la radio su {s}",
                           f"Accendi la radio su {s}", f"Voglio ascoltare {s}",
-                          f"Metti la stazione {s}", f"Metti {s}", f"Accendi {s}",
-                          f"Fai partire la radio {s}", f"Vorrei ascoltare la radio {s}"])
+                          f"Metti la stazione {s}", f"Metti {s}", f"Metti {s}", f"Accendi {s}",
+                          f"Fai partire la radio {s}", f"Vorrei ascoltare la radio {s}",
+                          f"Fai partire {s}"])
         return u, {"query": s, "media_type": "radio"}, s
     if k == "genre":
         g = R.choice(GENRES)
@@ -704,7 +712,9 @@ SAT_CONTROL = [
       "Abbassa un pochino"],
      ["Volume abbassato."]),
     ("media_player.volume_mute", {"is_volume_muted": True},
-     ["Muto", "Togli l'audio", "Disattiva l'audio", "Metti in muto"], ["L'audio è disattivato."]),
+     ["Muto", "Togli l'audio", "Disattiva l'audio", "Metti in muto", "Metti il muto",
+      "Togli il volume", "Muto, per favore", "Togli il suono", "Disattiva il suono",
+      "Azzera l'audio", "Audio off", "Silenzia l'audio"], ["L'audio è disattivato."]),
 ]
 
 
@@ -723,6 +733,16 @@ def s_music_sat_control(h, loc):
     if R.random() < 0.5:
         add_speaker(h, loc if R.random() < 0.5 else None)
     svc, data, users, confs = R.choice(SAT_CONTROL)
+    if F("sat_svc"):
+        # one case per service: in v22 "Spegni la musica" was one stop
+        # phrase among 18 in one of ten services and lost to media_player.turn_off
+        svc, data, users, confs = R.choice([x for x in SAT_CONTROL if x[0] == F("sat_svc")])
+    if F("sat_phrases"):
+        users = F("sat_phrases")
+    if F("sat_short"):
+        # one or two words while music plays ("Stop", "Più forte"): as short as
+        # noise, but a command (v20 stayed silent on "Stop")
+        users = [u for u in users if len(u.split()) <= 2] or users
     title, artist = R.choice(TRACKS)
     sat.state = "paused" if svc == "media_player.media_play" else "playing"
     sat.attrs.update(media_title=title, media_artist=artist)
@@ -1626,6 +1646,114 @@ def s_timer_start(h, loc):
     return sample(msgs, "timer", [["timer", args]])
 
 
+# "Imposta un timer" as speech recognition writes it down. None of these
+# is a device command, so the result is a plain timer that rings, never a
+# delayed command (a command timer runs the command and stays silent).
+GARBLED_TIMER = ["Imposta un time", "Imposta un tamer", "Impostano timer", "Imposta untimer",
+                 "In posta un timer", "Imposta un tema", "Imposta un Tim", "Metti un tema",
+                 "Metti un time", "Mettiun timer", "Imposta un Taimer", "Imposta un timore",
+                 "Impasta un timer", "Imposta un dimmer", "Imposta Mattimer", "Posta un timer",
+                 "Imposta un trimmer", "Metti un taimer", "Impostami timer", "Imposta un tiramer",
+                 "Metti untaimer", "Imposta in timer", "Mettimi un tema", "Impo sta un timer"]
+
+
+def s_timer_garbled(h, loc):
+    hh, m, s, spoken = duration()
+    g = R.choice(GARBLED_TIMER)
+    u = R.choice([f"{g} di {spoken}", f"{g} per {spoken}", f"{g} {spoken}",
+                  f"{g} da {spoken}.", f"{g}, {spoken}"])
+    args = {"action": "start", **dur_args(hh, m, s)}
+    dur = S.fmt_duration(hh, m, s, LANG)
+    ans = R.choice([f"Il timer è partito: {dur}.", f"Ho impostato un timer di {dur}.",
+                    f"Timer di {dur} avviato.", f"Ok, {dur}. Il timer è partito."])
+    msgs = base_msgs(h, loc) + [user(u)] + call_turn("timer", args, S.timer_result(), ans)
+    return sample(msgs, "timer", [["timer", args]])
+
+
+# voice devices that ring timers: (name as the user says it, "sull'..." form)
+TIMER_DEVICES = [("Echo Show", "sull'Echo Show"), ("Echo Show 5", "sull'Echo Show 5"),
+                 ("Echo Dot", "sull'Echo Dot"), ("Voice PE", "sul Voice PE"),
+                 ("Home Assistant Voice", "sull'Home Assistant Voice"),
+                 ("iPhone", "sull'iPhone"), ("telefono", "sul telefono"),
+                 ("tablet", "sul tablet"), ("Pixel", "sul Pixel"),
+                 ("satellite", "sul satellite"), ("ESP32-Box", "sull'ESP32-Box"),
+                 ("satellite della cucina", "sul satellite della cucina")]
+TIMER_DEVICE_AREAS = [("Cucina", "in cucina"), ("Soggiorno", "in soggiorno"),
+                      ("Bagno", "in bagno"), ("Camera da letto", "in camera da letto"),
+                      ("Ufficio", "in ufficio"), ("Cameretta", "nella cameretta")]
+DEVICE_LABELS = ["Echo Show 5 Cucina", "Echo Dot Camera da letto", "Home Assistant Voice Ufficio",
+                 "iPhone di Marco", "Pixel 9", "Voice PE Soggiorno", "Tablet Ingresso",
+                 "ESP32-S3-Box Bagno", "Echo Show 8", "Satellite Cameretta"]
+
+
+def timer_device():
+    """-> (device arg, phrase) by device name or by area."""
+    return R.choice(TIMER_DEVICES if R.random() < 0.7 else TIMER_DEVICE_AREAS)
+
+
+def s_timer_on_device(h, loc):
+    """'Imposta sull'Echo Show un timer di 3 minuti' -> timer with device; it
+    rings there, not on the asking device."""
+    hh, m, s, spoken = duration()
+    dev, phrase = timer_device()
+    if phrase.startswith("su") and dev[0].isupper() and R.random() < 0.3:
+        phrase = f"su {dev}"         # typed or spoken without article: "su Echo Show"
+    named = F("named", R.random() < 0.5)
+    name = R.choice(TIMER_NAMES)[0] if named else ""
+    t = f"un timer {per(name)}" if named else "un timer"
+    # device first: "Imposta sull'Echo Show un timer per la pizza di 5 minuti"
+    forms = [f"Imposta {phrase} {t} di {spoken}", f"Puoi impostare {phrase} {t} di {spoken}?",
+             f"Metti {phrase} {t} di {spoken}", f"Avvia {phrase} {t} da {spoken}"]
+    # device after the name only for devices: "un timer per il bucato in bagno"
+    # reads as a timer named "bucato in bagno", so an area there is ambiguous
+    if not (F("first") or (named and dev in dict(TIMER_DEVICE_AREAS))):
+        forms += [f"Imposta {t} {phrase} di {spoken}", f"Metti {t} di {spoken} {phrase}",
+                  f"Avvia {t} {phrase} da {spoken}"]
+    if not named:   # these name no timer
+        forms += [f"Timer {phrase}, {spoken}", f"Timer di {spoken} {phrase}"]
+    u = R.choice(forms)
+    # name before device, in the same place as in every named timer: with
+    # device first, v32/v33 closed the call after device and lost the name
+    args = {"action": "start", **dur_args(hh, m, s), **({"name": name} if named else {}),
+            "device": dev}
+    dur = S.fmt_duration(hh, m, s, LANG)
+    msgs = base_msgs(h, loc) + [user(u)]
+    if F("unknown"):
+        known = R.sample([d for d in DEVICE_LABELS if not _dev_hit(dev, d)], R.randint(2, 4))
+        result = S.timer_result("no such timer device", devices=known)
+        if dev in dict(TIMER_DEVICE_AREAS):
+            ans = R.choice([f"{cap(phrase)} non c'è nessun dispositivo vocale per i timer. "
+                            f"Posso usare {join_it(known)}.",
+                            f"{cap(phrase)} non posso impostare timer, solo su "
+                            f"{join_it(known, 'o')}."])
+        else:
+            ans = R.choice([f"Non conosco nessun dispositivo vocale chiamato {dev}. Posso impostare "
+                            f"timer su {join_it(known, 'o')}.",
+                            f"Non trovo {dev}. Posso usare {join_it(known)}."])
+        msgs += call_turn("timer", args, result, ans)
+        return sample(msgs, "timer", [["timer", args]], answer_contains=[known[0]])
+    if F("several"):
+        pool = [d for d in DEVICE_LABELS if not _dev_hit(dev, d)]
+        two = [f"{dev} {w}" for w in R.sample(["Cucina", "Bagno", "Ingresso", "Ufficio",
+                                                 "Soggiorno"], 2)] \
+            if dev not in dict(TIMER_DEVICE_AREAS) else R.sample(pool, 2)
+        result = S.timer_result("several devices match, name one", devices=two)
+        ans = R.choice([f"Su quale dispositivo, {join_it(two, 'o')}?",
+                        f"Intendi {join_it(two, 'o')}?"])
+        msgs += call_turn("timer", args, result, ans)
+        return sample(msgs, "timer", [["timer", args]])
+    lab = timer_label(name)
+    ans = R.choice([f"Il {lab} {phrase} è partito: {dur}.",
+                    f"Ho impostato {phrase} {t} di {dur}.",
+                    f"Ok, {dur}. Il {lab} {phrase} è partito."])
+    msgs += call_turn("timer", args, S.timer_result(), ans)
+    return sample(msgs, "timer", [["timer", args]])
+
+
+def _dev_hit(dev, label):
+    return dev.casefold() in label.casefold()
+
+
 DELAY_INTENTS = ["i_light_onoff", "i_light_room_phrase", "i_switch", "i_cover", "i_climate",
                  "i_media", "i_fan_pct", "i_vacuum", "i_scene"]
 
@@ -2041,8 +2169,18 @@ def cases():
         ("music:error", s_music_error, {}),
         ("music:unclear_player", s_media_unclear, {}),
         ("music:satellite", s_music_sat, {}),
-        ("music:sat_control", s_music_sat_control, {}),
-        ("music:sat_control_2", s_music_sat_control, {}),
+        *[(f"music:sat:{svc.split('.')[1]}", s_music_sat_control, {"sat_svc": svc})
+          for svc in dict.fromkeys(x[0] for x in SAT_CONTROL)],
+        ("music:sat_short", s_music_sat_control, {"sat_short": True}),
+        # v24 muted on "Mach die Musik aus" (de) and stayed silent on "Schluss":
+        # the everyday ways of ending the music get a case of their own
+        ("music:sat:stop_core", s_music_sat_control,
+         {"sat_svc": "media_player.media_stop",
+          "sat_phrases": ["Spegni la musica", "Musica spenta", "Basta musica",
+                          "Spegni la musica, per favore", "Togli la musica", "Ferma la musica",
+                          "Stop alla musica", "Spegnimi la musica", "Chiudi la musica",
+                          "Puoi spegnere la musica?", "Stop", "Basta", "Basta così", "Fine",
+                          "Ferma", "Smettila", "Spegni", "Silenzio", "Ora basta", "Musica stop"]}),
         ("music:library_list", s_library_list, {}), ("music:library_search", s_library_search, {}),
         ("music:library_play", s_library_play, {}),
         ("music:library_favorites", lambda h, loc: s_library_play(h, loc, True), {}),
@@ -2059,7 +2197,13 @@ def cases():
         ("timer:start", s_timer_start, {"named": False}),
         ("timer:start_named", s_timer_start, {"named": True}),
         ("timer:unsupported", s_timer_start, {"unsupported": True}),
-        ("timer:delayed", s_timer_delayed, {}), ("timer:status", s_timer_status, {}),
+        ("timer:delayed", s_timer_delayed, {}), ("timer:garbled", s_timer_garbled, {}),
+        ("timer:on_device", s_timer_on_device, {}),
+        ("timer:on_device_named", s_timer_on_device, {"named": True}),
+        ("timer:on_device_named_first", s_timer_on_device, {"named": True, "first": True}),
+        ("timer:device_unknown", s_timer_on_device, {"unknown": True}),
+        ("timer:device_several", s_timer_on_device, {"several": True}),
+        ("timer:status", s_timer_status, {}),
         ("timer:cancel", s_timer_op, {"op": "cancel"}), ("timer:pause", s_timer_op, {"op": "pause"}),
         ("timer:resume", s_timer_op, {"op": "resume"}), ("timer:add", s_timer_op, {"op": "add"}),
         ("timer:subtract", s_timer_op, {"op": "subtract"}),
@@ -2071,3 +2215,5 @@ def cases():
 
 
 C.CASE_HOOKS.append(cases)
+# v22 took "Vai avanti di un minuto" for a timer
+C.SERVICE_CASES.append(("media_player.seek_relative", i_media_extra))
