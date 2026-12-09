@@ -84,10 +84,13 @@ def devices(prompt):
 
 
 def resolve(ids, area, domain, ents, groups):
-    if ids:
-        return [ids] if isinstance(ids, str) else ids
+    # area first: gold area actions also carry the generator's resolved list,
+    # which leaves out entities the integration includes (a floor light
+    # without area for "*"); the model only writes the area
     if area and domain in S.AREA_DOMAINS:
         return S.area_targets(domain, area, ents, groups) or []
+    if ids:
+        return [ids] if isinstance(ids, str) else ids
     return []
 
 

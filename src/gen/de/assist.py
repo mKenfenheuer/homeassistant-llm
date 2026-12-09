@@ -95,7 +95,13 @@ STATIONS = ["1LIVE", "WDR 2", "Bayern 3", "SWR3", "NDR 2", "Deutschlandfunk",
             "Antenne Bayern", "radioeins", "hr3", "bigFM", "Klassik Radio",
             "Radio Bob", "Energy", "MDR Jump", "FFN", "Fritz", "Radio Hamburg",
             "Radio Paloma", "Radio Regenbogen", "Radio 7", "Radio Brocken", "Rock Antenne",
-            "Radio Gong", "Radio Köln", "Radio Arabella", "egoFM"]
+            "Radio Gong", "Radio Köln", "Radio Arabella", "egoFM",
+            # bare station names: "mach egofm an" / "mach energy an" read as an
+            # unknown device (v33-v35)
+            "Sunshine Live", "Kiss FM", "YOU FM", "N-JOY", "Bremen Vier", "Bayern 1",
+            "BR-Klassik", "Rockland", "Radio 21", "Absolut relax", "Spreeradio", "Antenne 1",
+            "Delta Radio", "Hit Radio FFH", "FFH", "Radio PSR", "Inforadio", "Star FM",
+            "bigFM Deutschrap", "Charivari", "Kiss", "Flux FM", "Jam FM", "Planet Radio"]
 GENRES = ["Jazz", "Klassik", "Rockmusik", "Entspannungsmusik", "Kindermusik",
           "Weihnachtsmusik", "Lo-Fi", "Schlager", "Hip-Hop", "Musik zum Einschlafen",
           "Musik zum Kochen", "Achtziger-Hits", "Popmusik", "Meditationsmusik"]
@@ -436,8 +442,8 @@ def music_request():
         else:
             u = R.choice([f"Spiel den Sender {s}", f"Spiel Radio {s}", f"Mach Radio {s} an",
                           f"Schalte den Radiosender {s} ein", f"Ich will den Sender {s} hören",
-                          f"Spiel {s}", f"Mach {s} an", f"Ich möchte {s} hören",
-                          f"Spiel den Radiosender {s}"])
+                          f"Spiel {s}", f"Mach {s} an", f"Mach {s} an", f"Ich möchte {s} hören",
+                          f"Spiel den Radiosender {s}", f"Schalte {s} ein"])
         return u, {"query": s, "media_type": "radio"}, s
     if k == "genre":
         g = R.choice(GENRES)

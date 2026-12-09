@@ -1260,6 +1260,13 @@ def vary(text: str) -> str:
         i = R.randrange(1, min(4, len(words)))
         filler = R.choice(["äh", "ähm", words[i - 1]])
         return " ".join(words[:i] + [filler] + words[i:])
+    if r < 0.27 and len(words) > 3:
+        # a word heard twice further back, next to a name or search term:
+        # "Ist die Playlist Playlist Rock Anthems ..." searched "Playlist Rock
+        # Anthems" (v33-v35); the repeat never belongs to an argument
+        i = R.randrange(3, len(words))
+        if words[i - 1][-1:].isalpha():
+            return " ".join(words[:i] + [words[i - 1]] + words[i:])
     return text
 
 
@@ -1880,7 +1887,15 @@ def i_vacuum(h, loc):
                          f"Schick {n} nach Hause"])
         return user, [action("vacuum.return_to_base", [e])], \
             f"{e.name} fährt zurück zur Ladestation."
-    user = R.choice([f"Pausiere {n}", f"{cap(n)} anhalten", f"Halte {n} an"])
+    # a player in the same room: "Pausiere S8 MaxV Ultra" paused the
+    # soundbar next to it (v33-v35); the name decides, not the verb
+    rooms = [p.area for p in h.of("media_player") if p.area]
+    if rooms and R.random() < 0.6:
+        e.area = R.choice(rooms)
+    if R.random() < 0.5:
+        n = e.name
+    user = R.choice([f"Pausiere {n}", f"{cap(n)} anhalten", f"Halte {n} an", f"{cap(n)} pausieren",
+                     f"Pause für {n}"])
     return user, [action("vacuum.pause", [e])], f"{e.name} ist pausiert."
 
 
@@ -2239,9 +2254,11 @@ def s_question(h, loc):
     elif kind == "temp":
         e = R.choice(temps)
         val = de_num(float(e.state))
-        if e.area is None or e.area in OUTDOOR or e.label != "Temperatur":
+        twin = [x for x in temps if x is not e and x.area == e.area and x.label == "Temperatur"]
+        if e.area is None or e.area in OUTDOOR or e.label != "Temperatur" or twin:
             # a sensor without area is not automatically outside, and a printer
-            # bed or a freezer does not tell how warm the room is
+            # bed or a freezer does not tell how warm the room is; with two room
+            # sensors "Wie warm ist es im Gäste-WC?" has no single answer
             user = R.choice([f"Was zeigt {e.name}?", f"Wie viel Grad misst {e.name}?"])
             ans = f"{e.name} misst {val} Grad."
         else:
@@ -2811,9 +2828,10 @@ CHAT = [
      ["Eine Wettervorhersage habe ich leider nicht. Ich kann dir aber sagen, was deine "
       "Sensoren gerade messen."]),
     (["Gute Nacht"], ["Gute Nacht. Soll ich noch etwas ausschalten?", "Gute Nacht."]),
-    # HassNevermind: nothing to do
+    # HassNevermind: nothing to do. "Doch nicht" is not here: after an action
+    # it takes the action back (turn_undo), and the history may end in one
     (["Vergiss es", "Abbrechen", "Schon gut", "Nichts", "Egal", "Ach, nichts",
-      "Doch nicht", "Hat sich erledigt", "Vergiss es einfach", "Nein, nichts",
+      "Hat sich erledigt", "Vergiss es einfach", "Nein, nichts",
       "Ich habe nichts gesagt", "Schon okay", "Nee, lass mal"],
      ["Okay.", "Alles klar.", "Okay, dann nicht."]),
 ]
@@ -2838,7 +2856,7 @@ NOISE_TALK = [
     "und dann hat sie gesagt, dass sie morgen nicht kommt", "Ja, genau, das meine ich ja",
     "Das war echt lecker gestern", "Ich weiß nicht, ob wir das schaffen",
     "weil der Bus wieder Verspätung hatte", "Wir müssen noch einkaufen gehen, glaube ich",
-    "Nein, die andere", "Hast du das gesehen?", "Echt jetzt?", "Das ist doch Quatsch",
+    "Hast du das gesehen?", "Echt jetzt?", "Das ist doch Quatsch",
     "Ich ruf dich später zurück", "Wo hast du meinen Schlüssel hingelegt?",
     "Der Film war ziemlich langweilig", "Mama, wann gibt es Essen?",
     "Und was hat der Arzt gesagt?",
@@ -2977,7 +2995,9 @@ def s_noise_command(h, loc):
         return None
     msgs, meta = out
     noise = [{"role": "user", "content": noise_text()}, {"role": "assistant", "content": ""}]
-    if R.random() < 0.6:
+    # half after the command: v33-v35 played music for "[Musik]" and muted a
+    # player for talk that followed a command
+    if R.random() < 0.5:
         return msgs[:1] + noise + msgs[1:], meta
     return msgs + noise, {"cat": "chat", "gold": []}
 
