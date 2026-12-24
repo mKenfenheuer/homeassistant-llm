@@ -1,10 +1,10 @@
 {
-  "version": "19",
-  "date": "2026-11-17",
-  "file": "de/qwen2.5-3b-ha-v19-Q4_K_M.gguf",
-  "sha256": "3fef0c8c0cb9fe1ce4f93b557f50fb4fa76e76323f6060d44842fd76fb949027",
+  "version": "36",
+  "date": "2026-12-24",
+  "file": "de/qwen2.5-3b-ha-v36-Q4_K_M.gguf",
+  "sha256": "445ae790e78a14df8910612e647dea26f3a88472bda3d5db87be65a6ba1f2078",
   "size": 1929902880,
   "schema": 7,
-  "min_addon_version": "0.14.0",
-  "notes": "Geräte nach ihrem Möbel oder Stockwerk benannt (\"das Licht am Spiegelschrank\"), Nicht stören am Echo, Akku von Mäh- und Saugroboter, Heizkörper neben Klimaanlage"
+  "min_addon_version": "0.17.5",
+  "notes": "Timer auf einem anderen Sprachgerät (\"Stell einen Timer auf dem Echo im Bad\"), benannte Timer, verrauschte Timer-Ansagen, Luftfeuchte an einzelnen Stellen im Raum, Wetterstation, seltene Raumnamen, Rollladengruppen, Störgeräusche und Gespräche neben Befehlen"
 }
