@@ -1,10 +1,10 @@
 {
-  "version": "19",
-  "date": "2026-11-17",
-  "file": "es/qwen2.5-3b-ha-v19-Q4_K_M.gguf",
-  "sha256": "ec8f58f357528749504c59d26f2efb31854e17a51181aea5814d022e1a094158",
+  "version": "36",
+  "date": "2026-12-25",
+  "file": "es/qwen2.5-3b-ha-v36-Q4_K_M.gguf",
+  "sha256": "5b1d272398210e8e8f3791333697a2c43615d63fde0b94b7e2e42c5427eb246e",
   "size": 1929902912,
   "schema": 7,
-  "min_addon_version": "0.14.0",
-  "notes": "Dispositivos con nombre de su mueble o planta (\"la luz de la escalera\"), no molestar en el Echo, batería de robots, radiador junto al split"
+  "min_addon_version": "0.17.5",
+  "notes": "Temporizadores en otro dispositivo de voz (\"Pon un temporizador en el Echo del baño\"), temporizadores con nombre, peticiones de temporizador mal reconocidas, humedad en puntos concretos de una habitación, estación meteorológica, nombres de habitación poco comunes, grupos de persianas, ruido de fondo y conversaciones junto a órdenes"
 }
