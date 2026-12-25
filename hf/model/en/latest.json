@@ -1,10 +1,10 @@
 {
-  "version": "19",
-  "date": "2026-11-17",
-  "file": "en/qwen2.5-3b-ha-v19-Q4_K_M.gguf",
-  "sha256": "171d992f1e0fa879081d02552457f576efa2c96923c56f570d4b7e65bc6907aa",
+  "version": "36",
+  "date": "2026-12-25",
+  "file": "en/qwen2.5-3b-ha-v36-Q4_K_M.gguf",
+  "sha256": "1c28bf0ab2d16530db41b8197a0459e921b5e48d8fb661322dab94c8054321ce",
   "size": 1929902912,
   "schema": 7,
-  "min_addon_version": "0.14.0",
-  "notes": "Devices named after their fixture or floor (\"the light over the dining table\"), Do Not Disturb on the Echo, robot batteries, radiator next to a split unit, outdoor sensors named after the patio"
+  "min_addon_version": "0.17.5",
+  "notes": "Timers on another voice device (\"Set a timer on the Echo in the bathroom\"), named timers, garbled timer requests, humidity at single spots in a room, weather station, rare room names, shutter groups, background noise and conversation next to commands"
 }
