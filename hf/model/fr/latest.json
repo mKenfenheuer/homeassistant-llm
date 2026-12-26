@@ -1,10 +1,10 @@
 {
-  "version": "19",
-  "date": "2026-11-17",
-  "file": "fr/qwen2.5-3b-ha-v19-Q4_K_M.gguf",
-  "sha256": "af6fb2df4ed2e081d549c03eb122972f3bbc558fbf1fd0f695eff6d1c5047236",
+  "version": "36",
+  "date": "2026-12-26",
+  "file": "fr/qwen2.5-3b-ha-v36-Q4_K_M.gguf",
+  "sha256": "3dec7a990249ab4e220473341e97492df3040a7c74a7ef58593243d0509c41a1",
   "size": 1929902912,
   "schema": 7,
-  "min_addon_version": "0.14.0",
-  "notes": "Appareils nommés d'après leur meuble ou leur étage (\"la lumière au-dessus de la table\"), ne pas déranger sur l'Echo, batterie des robots, radiateur à côté du split"
+  "min_addon_version": "0.17.5",
+  "notes": "Minuteurs sur un autre appareil vocal (« Mets un minuteur sur l'Echo de la salle de bain »), minuteurs nommés, demandes de minuteur mal reconnues, humidité à des endroits précis d'une pièce, station météo, noms de pièce rares, groupes de volets, bruit de fond et conversations à côté des commandes"
 }
