@@ -439,7 +439,10 @@ MOWERS = ["Automower", "Robot tagliaerba", "Gardena Sileno", "Worx Landroid", "T
 # plant, gender (for "il basilico", "i pomodori")
 PLANTS = [("Pomodori", "mp"), ("Peperoncino", "m"), ("Basilico", "m"), ("Prezzemolo", "m"),
           ("Fragole", "fp"), ("Monstera", "f"), ("Ficus", "m"), ("Cetrioli", "mp"),
-          ("Limone", "m"), ("Rosmarino", "m"), ("Orchidea", "f")]
+          ("Limone", "m"), ("Orchidea", "f"), ("Lavanda", "f"), ("Timo", "m"), ("Salvia", "f"),
+          ("Erba cipollina", "f"), ("Cactus", "m"), ("Aloe vera", "f"), ("Bonsai", "m"),
+          ("Edera", "f"), ("Lamponi", "mp"), ("Zucchine", "fp"), ("Insalata", "f"),
+          ("Origano", "m"), ("Fico", "m"), ("Olivo", "m"), ("Ficus elastica", "m")]
 PLANT_G = dict(PLANTS)
 MOISTURE = "Umidità terreno"
 JUNK_SWITCHES = ["Gosund Sp1 03 Relay", "ACE 2 Drying", "PC Marco", "Sonoff Basic 4",
@@ -1970,25 +1973,41 @@ def i_cover(h, loc):
         R.choice([f"{cap(ref.nom)} ora {essere(ref.plural)} {pnum('a', p)}.", "Fatto."])
 
 
+def pick_radiator(forms):
+    """In the radiator-next-to-split-unit case only the phrasings that name the radiator."""
+    if FORCE.get("radiator_ac"):
+        return R.choice([f for f in forms if "termosifone" in f.lower()])
+    return R.choice(forms)
+
+
 def i_climate(h, loc):
     ents = h.of("climate")
     if not ents:
         return None
     # "il riscaldamento in soggiorno" is the radiator, never the split unit
     rooms = sorted({e.area for e in ents if e.area and e.label != AC_LABEL})
-    r = R.random()
+    if FORCE.get("radiator_ac"):
+        # v36 (fr) set the split unit for "le radiateur de la salle commune":
+        # a case of its own for a radiator named in a room with a split unit
+        rooms = [x for x in rooms if any(e.label == AC_LABEL for e in h.of("climate", x))]
+        if not rooms:
+            return None
+    r = 0 if FORCE.get("radiator_ac") else R.random()
     if r < 0.75:
         t = R.choice([17, 18, 19, 19.5, 20, 20.5, 21, 21.5, 22, 22.5, 23, 24, 25])
         tn = it_num(t)
-        if R.random() < 0.4 and rooms:
+        if (FORCE.get("radiator_ac") or R.random() < 0.4) and rooms:
             room = loc if loc in rooms and R.random() < 0.5 else R.choice(rooms)
             tgt = [e for e in h.of("climate", room) if e.label != AC_LABEL]
             prep = ROOM_BY_NAME[room][1]
-            user = R.choice([f"Imposta il riscaldamento {prep} a {tn} gradi",
+            user = pick_radiator([f"Imposta il riscaldamento {prep} a {tn} gradi",
                              f"Riscaldamento {prep} a {tn} gradi",
                              f"Porta la temperatura {prep} a {tn} gradi",
                              f"Voglio {tn} gradi {prep}",
-                             f"{cap(prep)} metti {tn} gradi"])
+                             f"{cap(prep)} metti {tn} gradi",
+                             # a split unit in the same room is never the radiator
+                             f"Imposta il termosifone {prep} a {tn} gradi",
+                             f"Termosifone {prep} a {tn} gradi"])
             nom, code = f"il riscaldamento {prep}", "m"
         else:
             e = R.choice(ents)
@@ -4432,6 +4451,8 @@ def build_cases():
     cases += [(f"command:svc:{svc}", s_command, {"svc": svc, "svc_intent": fn})
               for svc, fn in SERVICE_CASES]
     cases += [("command:cover_room_group", s_command, {"intent": i_cover, "room_group": True})]
+    cases += [("command:radiator_next_to_ac", s_command,
+               {"intent": i_climate, "radiator_ac": True})]
     cases += [(f"question:{k}", s_question, {"qkind": k}) for k in QKINDS]
     cases += [("question:humidity_spot_station", s_question,
                {"qkind": "humidity_spot", "station": True})]
