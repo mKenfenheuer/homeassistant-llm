@@ -1787,6 +1787,115 @@ def i_climate(h, loc):
     return user, [action("climate.turn_off", [e])], confirm(ref, "aus", "ausgeschaltet")
 
 
+AC = "Klimaanlage"
+
+
+def climate_rooms(h, want_ac, other):
+    """Rooms holding a split unit (want_ac) or a radiator; other: with/without the other kind."""
+    out = []
+    for room in h.rooms:
+        cl = h.of("climate", room)
+        ac = any(e.label == AC for e in cl)
+        rad = any(e.label != AC for e in cl)
+        have, has_other = (ac, rad) if want_ac else (rad, ac)
+        if have and has_other == other:
+            out.append(room)
+    return sorted(out)
+
+
+def i_climate_ac(h, loc):
+    """v37: the split unit named in a room that also has a radiator -> only the
+    split unit (the counterpart of command:radiator_next_to_ac)."""
+    rooms = climate_rooms(h, True, True)
+    if not rooms:
+        return None
+    room = loc if loc in rooms and R.random() < 0.5 else R.choice(rooms)
+    tgt = [e for e in h.of("climate", room) if e.label == AC]
+    prep = ROOM_BY_NAME[room][1]
+    r = R.random()
+    if r < 0.7:
+        t = R.choice([18, 19, 20, 21, 21.5, 22, 22.5, 23, 24, 25, 26])
+        user = R.choice([f"Stell die Klimaanlage {prep} auf {{t}} Grad",
+                         f"Klimaanlage {prep} auf {{t}} Grad",
+                         f"Stell die Klima {prep} auf {{t}} Grad",
+                         f"Setz die Klimaanlage {prep} auf {{t}} Grad",
+                         f"Das Splitgerät {prep} auf {{t}} Grad"]).format(t=de_num(t))
+        conf = R.choice([f"Die Klimaanlage {prep} ist jetzt auf {de_num(t)} Grad eingestellt.",
+                         f"Erledigt, {de_num(t)} Grad."])
+        return user, [action("climate.set_temperature", tgt, {"temperature": t})], conf
+    if r < 0.85:
+        user = R.choice([f"Mach die Klimaanlage {prep} an", f"Schalte die Klima {prep} ein",
+                         f"Klimaanlage {prep} an"])
+        return user, [action("climate.turn_on", tgt)], f"Die Klimaanlage {prep} ist jetzt an."
+    user = R.choice([f"Mach die Klimaanlage {prep} aus", f"Schalte die Klima {prep} aus",
+                     f"Klimaanlage {prep} aus"])
+    return user, [action("climate.turn_off", tgt)], f"Die Klimaanlage {prep} ist jetzt aus."
+
+
+def s_climate_missing(h, loc):
+    """v37: radiator asked for in a room with only a split unit, or the split unit
+    in a room with only a radiator -> no tool call, the other device is named
+    and switched only after the user agrees."""
+    want_ac = R.random() < 0.5
+    rooms = climate_rooms(h, not want_ac, False)
+    if not want_ac and not rooms:
+        # split-unit-only rooms are rare in the house generator: fit one
+        free = [r for r in h.rooms if r not in OUTDOOR + UTILITY + ("Garage",)
+                and not h.of("climate", r)]
+        if not free:
+            return None
+        room = R.choice(free)
+        h.add("climate", room, AC, "f", ["klima", "split_unit"],
+              name=R.choice([None, f"Split {room}", f"{room} Splitgerät"]),
+              state=R.choice(["off", "off", "cool", "heat_cool"]),
+              attrs={"current_temperature": round(R.uniform(19, 26), 1),
+                     "temperature": R.choice([21, 22, 23, 24])})
+        rooms = [room]
+    if not rooms:
+        return None
+    room = loc if loc in rooms and R.random() < 0.4 else R.choice(rooms)
+    prep = ROOM_BY_NAME[room][1]
+    alt = R.choice([e for e in h.of("climate", room) if (e.label == AC) != want_ac])
+    t = R.choice([19, 20, 21, 22, 23, 24])
+    turn_on = R.random() < 0.3
+    n = de_num(t)
+    if want_ac:
+        user = R.choice([f"Mach die Klimaanlage {prep} an", f"Klimaanlage {prep} an"] if turn_on else
+                        [f"Stell die Klimaanlage {prep} auf {n} Grad",
+                         f"Klimaanlage {prep} auf {n} Grad"])
+        kein, other = "keine Klimaanlage", "nur die Heizung"
+    else:
+        user = R.choice([f"Mach den Heizkörper {prep} an", f"Heizkörper {prep} an"] if turn_on else
+                        [f"Stell den Heizkörper {prep} auf {n} Grad",
+                         f"Heizkörper {prep} auf {n} Grad",
+                         f"Dreh den Heizkörper {prep} auf {n} Grad"])
+        kein, other = "keinen Heizkörper", "nur die Klimaanlage"
+    verb = "einschalten" if turn_on else "einstellen"
+    ans = R.choice([f"{cap(prep)} gibt es {kein}, {other} ({alt.name}). Soll ich sie stattdessen {verb}?",
+                    f"{cap(prep)} finde ich {kein}. Dort gibt es {other}, {alt.name}. Soll ich die nehmen?",
+                    f"{cap(prep)} habe ich {kein} in der Geräteliste, {other}: {alt.name}. Soll ich sie {verb}?"])
+    msgs = base_msgs(h, loc) + [{"role": "user", "content": voice(user)},
+                                {"role": "assistant", "content": ans}]
+    r = R.random()
+    if r < 0.35:
+        act = [action("climate.turn_on", [alt])] if turn_on else \
+            [action("climate.set_temperature", [alt], {"temperature": t})]
+        msgs.append({"role": "user", "content": voice(R.choice(
+            ["Ja", "Ja, bitte", "Okay, dann die", "Ja, mach das", f"Ja, {alt.name}"]))})
+        call, cid = tool_call("control", {"actions": act})
+        msgs += [call, tool_msg(cid, ok_result()),
+                 {"role": "assistant", "content": R.choice(
+                     [f"{alt.name} ist jetzt an." if turn_on else
+                      f"{alt.name} ist jetzt auf {de_num(t)} Grad eingestellt.", "Erledigt."])}]
+        gold = [["control", {"actions": act}]]
+        return msgs, {"cat": "followup", "gold": gold, "gold_last": gold}
+    if r < 0.55:
+        msgs += [{"role": "user", "content": voice(R.choice(
+                     ["Nein, lass", "Nein, danke", "Nee, dann nicht", "Nein"]))},
+                 {"role": "assistant", "content": R.choice(["Okay.", "Alles klar, dann nicht."])}]
+    return msgs, {"cat": "unknown", "gold": []}
+
+
 def i_lock(h, loc):
     ents = h.of("lock")
     if not ents:
@@ -4080,6 +4189,9 @@ def build_cases():
     cases += [("command:cover_room_group", s_command, {"intent": i_cover, "room_group": True})]
     cases += [("command:radiator_next_to_ac", s_command,
                {"intent": i_climate, "radiator_ac": True})]
+    # v37: the split unit named next to a radiator, and the asked-for kind missing
+    cases += [("command:ac_next_to_radiator", s_command, {"intent": i_climate_ac}),
+              ("unknown:climate_kind_missing", s_climate_missing, {})]
     cases += [(f"question:{k}", s_question, {"qkind": k}) for k in QKINDS]
     cases += [("question:humidity_spot_station", s_question,
                {"qkind": "humidity_spot", "station": True})]
