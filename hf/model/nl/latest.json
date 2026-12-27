@@ -1,10 +1,10 @@
 {
-  "version": "19",
-  "date": "2026-11-17",
-  "file": "nl/qwen2.5-3b-ha-v19-Q4_K_M.gguf",
+  "version": "36",
+  "date": "2026-12-27",
+  "file": "nl/qwen2.5-3b-ha-v36-Q4_K_M.gguf",
   "sha256": "44a7987fdd3de6fc6711bd2683fa9129d92192a979b0d4c629985bb20beda95d",
   "size": 1929902912,
   "schema": 7,
-  "min_addon_version": "0.14.0",
-  "notes": "Apparaten genoemd naar hun meubel of verdieping (\"het licht bij de spiegelkast\"), niet storen op de Echo, accu van robots, radiator naast de airco"
+  "min_addon_version": "0.17.5",
+  "notes": "Timers op een ander spraakapparaat (\"Zet een timer op de Echo in de badkamer\"), timers met naam, slecht verstane timerverzoeken, luchtvochtigheid op losse plekken in een kamer, weerstation, zeldzame kamernamen, groepen rolluiken, achtergrondgeluid en gesprekken naast commando's\n, radiator naast een airco (\"Zet de radiator in de woonkamer op 21 graden\") en een ontbrekend verwarmingstype"
 }

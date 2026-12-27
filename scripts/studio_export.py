@@ -20,12 +20,13 @@ ap.add_argument("source_job")
 ap.add_argument("dataset")
 ap.add_argument("--version", default="v18")
 ap.add_argument("--quant", default="Q4_K_M,Q6_K,Q8_0,F16")
+ap.add_argument("--size", default="3b", help="base model size in names: 3b, 1.5b, 0.5b")
 ap.add_argument("--studio", default="http://10.1.250.48")
 ap.add_argument("--project", default="prj_0199ca9ac16a")
 a = ap.parse_args()
 key = (Path.home() / ".config/ai-studio/key").read_text().strip()
 L = a.lang.upper()
-name = f"qwen2.5-3b-ha-{a.version}"
+name = f"qwen2.5-{a.size}-ha-{a.version}"
 for quant in a.quant.split(","):
     # F16/BF16 are not quantized, an importance matrix has nothing to steer there
     full = quant in ("F16", "BF16")
@@ -36,7 +37,7 @@ for quant in a.quant.split(","):
                            "studio_dataset": a.dataset, "split": "train", "rows": 300,
                            "ctx": 4096, "seed": 0}}),
                        "chat_template": (ROOT / f"templates/chat_template.{a.lang}.jinja").read_text(),
-                       "general_name": f"Qwen2.5 3B Home Assistant {L} {name}",
+                       "general_name": f"Qwen2.5 {a.size.upper()} Home Assistant {L} {name}",
                        "name_hint": name, "what": "model"}}
     req = urllib.request.Request(a.studio + "/api/jobs", data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": "Bearer " + key,
