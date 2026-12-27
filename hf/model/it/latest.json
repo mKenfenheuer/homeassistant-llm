@@ -1,10 +1,10 @@
 {
-  "version": "18",
-  "date": "2026-11-15",
-  "file": "it/qwen2.5-3b-ha-v18-Q4_K_M.gguf",
-  "sha256": "ece72e3c6dcd27d30672b12dd37e5185480f87e91896e61234000381f69b7a87",
+  "version": "36",
+  "date": "2026-12-27",
+  "file": "it/qwen2.5-3b-ha-v36-Q4_K_M.gguf",
+  "sha256": "b600c1bcf5b8615ecc45345c54ee7cd5cf555063da402566111438fc22f3f6f4",
   "size": 1929902912,
   "schema": 7,
-  "min_addon_version": "0.14.0",
-  "notes": "Primo modello in italiano: dispositivi, musica e libreria multimediale, timer, liste, meteo, ora e annunci"
+  "min_addon_version": "0.17.5",
+  "notes": "Timer su un altro dispositivo vocale (\"Imposta un timer sull'Echo del bagno\"), timer con nome, richieste di timer riconosciute male, umidità in punti precisi di una stanza, stazione meteo, nomi di stanza rari, gruppi di tapparelle, rumore di fondo e conversazioni accanto ai comandi"
 }
