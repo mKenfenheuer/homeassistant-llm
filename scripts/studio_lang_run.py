@@ -31,6 +31,8 @@ ap.add_argument("--max-len", type=int, default=6144)  # same as src/to_studio.py
 # shuffle seed per version: with one fixed seed every run trained the same
 # first rows again and early stopping never reached the rest (v24-v28)
 ap.add_argument("--seed", type=int, default=None)
+# full: every weight (small base models, where a LoRA adapter has too little capacity)
+ap.add_argument("--method", default="lora", choices=["lora", "dora", "full"])
 a = ap.parse_args()
 if a.seed is None:
     a.seed = int("".join(c for c in a.version if c.isdigit()) or 18)
@@ -90,7 +92,7 @@ run = {"kind": "finetune_llm", "name": "%s (from %s)" % (name, a.base_job), "pro
        "config": {"base_model_job": a.base_job, "studio_dataset": ds["id"],
                   "dataset_split": "train", "dataset_eval_split": "validation",
                   "format": {"mode": "auto", "use_model_template": True}, "train_on": "assistant",
-                  "method": "lora", "quantization": "none", "dtype": "bfloat16", "max_seq_len": a.max_len,
+                  "method": a.method, "quantization": "none", "dtype": "bfloat16", "max_seq_len": a.max_len,
                   "batch_size": 1, "grad_accum": 16, "epochs": 1, "learning_rate": a.lr,
                   "eval_every": a.eval_steps, "early_stop": True, "early_stop_patience": a.patience,
                   "gradient_checkpointing": True, "optim_8bit": False, "merge_after": True,
