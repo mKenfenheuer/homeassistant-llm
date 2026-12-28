@@ -733,7 +733,7 @@ class House:
                 if ct[0] != "Air Conditioner" and R.random() < 0.3:
                     self.add("climate", room, "Air Conditioner", "s",
                              ["air_conditioner", "split_unit"],
-                             name=R.choice([None, f"Split {room}", f"{room} Split Unit"]),
+                             name=R.choice([None, f"Split {room}", f"{room} Split Unit", f"Split Unit {room}"]),
                              state=R.choice(["off", "off", "cool", "heat_cool"]),
                              attrs={"current_temperature": cur,
                                     "temperature": R.choice([21, 22, 23, 24])})
@@ -1880,6 +1880,12 @@ def i_climate(h, loc):
         if (FORCE.get("radiator_ac") or R.random() < 0.4) and rooms:
             room = loc if loc in rooms and R.random() < 0.5 else R.choice(rooms)
             tgt = [e for e in h.of("climate", room) if e.label != "Air Conditioner"]
+            if FORCE.get("radiator_ac") and len(tgt) == 1 and R.random() < 0.5 \
+                    and f"Radiator {room}" not in h.used_names:
+                # v37 0.5B: "Heizkörper Stube" next to "Splitgerät Stube" was taken for the
+                # split unit; the radiator is often named by its kind
+                tgt[0].name = f"Radiator {room}"
+                h.used_names.add(tgt[0].name)
             prep = ROOM_BY_NAME[room][1]
             user = pick_radiator([f"Set the heating {prep} to {{t}} degrees",
                              f"Heating {prep} to {{t}} degrees",
@@ -1930,7 +1936,7 @@ def ck_num(t):
 
 def ck_add_ac(h, room):
     h.add("climate", room, CK_AC, "s", ["air_conditioner", "split_unit"],
-          name=R.choice([None, f"Split {room}", f"{room} Split Unit"]),
+          name=R.choice([None, f"Split {room}", f"{room} Split Unit", f"Split Unit {room}"]),
           state=R.choice(["off", "off", "cool", "heat_cool"]),
           attrs={"current_temperature": round(R.uniform(19, 26), 1),
                  "temperature": R.choice([21, 22, 23, 24])})

@@ -662,7 +662,7 @@ class House:
                 # split unit for "den Heizkörper")
                 if ct[0] != "Klimaanlage" and R.random() < 0.3:
                     self.add("climate", room, "Klimaanlage", "f", ["klima", "split_unit"],
-                             name=R.choice([None, f"Split {room}", f"{room} Splitgerät"]),
+                             name=R.choice([None, f"Split {room}", f"{room} Splitgerät", f"Splitgerät {room}"]),
                              state=R.choice(["off", "off", "cool", "heat_cool"]),
                              attrs={"current_temperature": cur,
                                     "temperature": R.choice([21, 22, 23, 24])})
@@ -1754,6 +1754,12 @@ def i_climate(h, loc):
         if (FORCE.get("radiator_ac") or R.random() < 0.4) and rooms:
             room = loc if loc in rooms and R.random() < 0.5 else R.choice(rooms)
             tgt = [e for e in h.of("climate", room) if e.label != "Klimaanlage"]
+            if FORCE.get("radiator_ac") and len(tgt) == 1 and R.random() < 0.5 \
+                    and f"Heizkörper {room}" not in h.used_names:
+                # v37 0.5B: "Heizkörper Stube" next to "Splitgerät Stube" was taken for the
+                # split unit; the radiator is often named by its kind
+                tgt[0].name = f"Heizkörper {room}"
+                h.used_names.add(tgt[0].name)
             prep = ROOM_BY_NAME[room][1]
             user = pick_radiator([f"Stell die Heizung {prep} auf {{t}} Grad",
                              f"Heizung {prep} auf {{t}} Grad",
@@ -1846,7 +1852,7 @@ def s_climate_missing(h, loc):
             return None
         room = R.choice(free)
         h.add("climate", room, AC, "f", ["klima", "split_unit"],
-              name=R.choice([None, f"Split {room}", f"{room} Splitgerät"]),
+              name=R.choice([None, f"Split {room}", f"{room} Splitgerät", f"Splitgerät {room}"]),
               state=R.choice(["off", "off", "cool", "heat_cool"]),
               attrs={"current_temperature": round(R.uniform(19, 26), 1),
                      "temperature": R.choice([21, 22, 23, 24])})

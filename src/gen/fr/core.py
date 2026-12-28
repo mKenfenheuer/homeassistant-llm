@@ -876,7 +876,7 @@ class House:
                 if ct[0] != AC_LABEL and R.random() < 0.3:
                     # gender of the label: "la climatisation de l'entrée"
                     self.add("climate", room, AC_LABEL, "f", ["clim", "split_unit"],
-                             name=R.choice([None, f"Split {room}", f"{room} Split"]),
+                             name=R.choice([None, f"Split {room}", f"{room} Split", f"Climatiseur {room}"]),
                              state=R.choice(["off", "off", "cool", "heat_cool"]),
                              attrs={"current_temperature": cur,
                                     "temperature": R.choice([21, 22, 23, 24])})
@@ -1995,6 +1995,12 @@ def i_climate(h, loc):
         if (FORCE.get("radiator_ac") or R.random() < 0.4) and rooms:
             room = loc if loc in rooms and R.random() < 0.5 else R.choice(rooms)
             tgt = [e for e in h.of("climate", room) if e.label != AC_LABEL]
+            if FORCE.get("radiator_ac") and len(tgt) == 1 and R.random() < 0.5 \
+                    and f"Radiateur {room}" not in h.used_names:
+                # v37 0.5B: "Heizkörper Stube" next to "Splitgerät Stube" was taken for the
+                # split unit; the radiator is often named by its kind
+                tgt[0].name = f"Radiateur {room}"
+                h.used_names.add(tgt[0].name)
             d = droom(room)
             user = pick_radiator([f"Mets le chauffage {d} à {{t}}",
                              f"Chauffage {d} à {{t}}",
@@ -2050,7 +2056,7 @@ def ck_num(t):
 
 def ck_add_ac(h, room):
     h.add("climate", room, CK_AC, "f", ["clim", "split_unit"],
-          name=R.choice([None, f"Split {room}", f"{room} Split"]),
+          name=R.choice([None, f"Split {room}", f"{room} Split", f"Climatiseur {room}"]),
           state=R.choice(["off", "off", "cool", "heat_cool"]),
           attrs={"current_temperature": round(R.uniform(19, 26), 1),
                  "temperature": R.choice([21, 22, 23, 24])})
